@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="p3-minutes" content="30">
+  <meta name="p3-objective" content="O2">
+  <title>Choosing HTTP methods and status codes for a REST API</title>
+  <style>
+    :root {
+      --bg: #fffdf8;
+      --text: #1f1d1a;
+      --muted: #6b665e;
+      --rule: #e4dfd4;
+      --accent: #9a4517;
+      --accent-soft: #f7ede4;
+      --warn: #8c2f39;
+      --warn-soft: #f9eaec;
+      --ok: #2f6b3a;
+      --ok-soft: #e7f2e9;
+      --code-bg: #f3efe6;
+      --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171614;
+        --text: #e9e5dc;
+        --muted: #a49e93;
+        --rule: #36332e;
+        --accent: #eaa77a;
+        --accent-soft: #2c231d;
+        --warn: #f0a3ac;
+        --warn-soft: #2f1f22;
+        --ok: #9fd3a8;
+        --ok-soft: #1c2a1f;
+        --code-bg: #23211e;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 19px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--serif); line-height: 1.6; }
+    main { max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    p, li { hyphens: auto; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+    h1, h2, h3 { line-height: 1.25; font-weight: 600; }
+    h1 { font-size: 2.1rem; margin: 0.25rem 0 1rem; }
+    h2 { font-size: 1.45rem; margin: 3rem 0 0.75rem; }
+    h3 { font-size: 1.1rem; margin: 2rem 0 0.5rem; }
+    .kicker, .label, .meta, .section-time, figcaption, summary, th, nav.toc, footer.closing {
+      font-family: var(--sans);
+    }
+    .kicker { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .lead { font-size: 1.15rem; }
+    .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.85rem; color: var(--muted);
+            border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 0.5rem 0; margin: 1.5rem 0; }
+    nav.toc { font-size: 0.9rem; margin: 1.5rem 0 2rem; }
+    nav.toc ol { list-style: none; padding-left: 0; margin: 0.4rem 0 0; }
+    .section-time { font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.4rem; white-space: nowrap; }
+    dfn { font-style: normal; font-weight: 600; }
+    aside.note { font-size: 0.9rem; color: var(--muted); border-left: 2px solid var(--rule); padding-left: 1rem; margin: 1.25rem 0; }
+    .box { border-radius: 6px; padding: 1rem 1.25rem; margin: 1.75rem 0; }
+    .box > :first-child { margin-top: 0; }
+    .box > :last-child { margin-bottom: 0; }
+    .label { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .mission { background: var(--accent-soft); }
+    .mission .label { color: var(--accent); }
+    .misconception { background: var(--warn-soft); border-left: 4px solid var(--warn); }
+    .misconception .label { color: var(--warn); }
+    .worked { border: 1px solid var(--rule); }
+    .why { border-left: 4px solid var(--accent); background: var(--accent-soft); }
+    .why .label { color: var(--accent); }
+    .worked ol { padding-left: 1.3rem; }
+    .summary { border: 1px solid var(--rule); }
+    figure { margin: 2rem 0; }
+    figure svg { display: block; width: 100%; height: auto; }
+    figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 1.5rem 0; }
+    th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--rule); }
+    th { font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+    code, pre { font-family: var(--mono); font-size: 0.85em; background: var(--code-bg); border-radius: 4px; }
+    code { padding: 0.1em 0.3em; }
+    pre { padding: 1rem; overflow-x: auto; line-height: 1.45; }
+    pre code { padding: 0; background: none; font-size: 1em; }
+    .check { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.25rem; margin: 1.75rem 0; }
+    .check .label { color: var(--accent); }
+    .check p { margin: 0.25rem 0; }
+    .choices { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.5rem; }
+    .choices button { width: 100%; text-align: left; font: inherit; font-size: 0.95rem; color: inherit; background: transparent;
+                      border: 1px solid var(--rule); border-radius: 6px; padding: 0.55rem 0.8rem; cursor: pointer; }
+    .choices button:hover { border-color: var(--accent); }
+    .choices button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .choices button.right { border-color: var(--ok); background: var(--ok-soft); }
+    .choices button.wrong { border-color: var(--warn); background: var(--warn-soft); }
+    .feedback { font-size: 0.95rem; margin: 0.6rem 0 0; }
+    .feedback:empty { margin: 0; }
+    details { margin-top: 0.75rem; }
+    summary { font-size: 0.85rem; color: var(--accent); cursor: pointer; }
+    details > :not(summary) { margin: 0.5rem 0 0; }
+    .go-further li { margin-bottom: 0.6rem; }
+    footer.closing { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 0.9rem; color: var(--muted); }
+    @media (max-width: 32rem) {
+      html { font-size: 17px; }
+      h1 { font-size: 1.75rem; }
+      main { padding-top: 2rem; }
+    }
+    @media print {
+      :root { --bg: #fff; --text: #000; --muted: #444; --rule: #ccc; --accent: #000; --accent-soft: #f2f2f2;
+              --warn: #000; --warn-soft: #f2f2f2; --ok: #000; --ok-soft: #fff; --code-bg: #f2f2f2; }
+      html { font-size: 11.5pt; }
+      main { max-width: none; padding: 0; }
+      nav.toc { display: none; }
+      a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; word-break: break-all; }
+      .box, .check, figure, table, pre { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<main>
+
+  <header>
+    <div class="kicker">Lesson 1 &middot; 30 minutes</div>
+    <h1>Choosing HTTP methods and status codes for a REST API</h1>
+    <p class="lead">By the end of this lesson you can look at a backend operation on <code>/users</code> or <code>/orders</code> (read, create, replace, partially update, delete, or a failed request), pick the HTTP method and the status code, and justify the pick by saying whether the method is safe and whether it is idempotent.</p>
+    <div class="meta">
+      <span>Objective O2: choose HTTP methods and status codes</span>
+      <span>About 30 minutes</span>
+      <span>Builds on your session on resources and URIs (O1)</span>
+    </div>
+    <div class="box mission">
+      <span class="label">Why this matters for you</span>
+      <p>You want to design APIs, not just call them, and defend each choice. The URL says <em>what</em> you are talking about. The method says <em>what you are doing to it</em>, and the status code says <em>how it went</em>. Get those two wrong and every client, retry loop and frontend built on your API inherits the confusion.</p>
+    </div>
+    <p>We take five methods one at a time (GET, POST, PUT, PATCH, DELETE), then the status codes for failed requests. Six sections, one idea each. Two habits are in the line of fire: "POST and PUT are interchangeable" (section 3) and "200 whenever the request reaches the server" (section 6).</p>
+    <p>Every example uses one small Python backend (Flask or FastAPI style) with <code>/users</code>, <code>/users/123</code> and <code>/orders</code>. Most sections show the request as raw HTTP, a tiny handler, and a trace of what happens.</p>
+  </header>
+
+  <nav class="toc" aria-label="In this lesson">
+    <strong>In this lesson</strong>
+    <ol>
+      <li><a href="#warm-up">Warm-up</a></li>
+      <li><a href="#s1">1. GET: reading without changing anything</a></li>
+      <li><a href="#s2">2. POST: creating a new resource in a collection</a></li>
+      <li><a href="#s3">3. PUT: replacing a resource, and idempotency</a></li>
+      <li><a href="#s4">4. PATCH: changing only some fields</a></li>
+      <li><a href="#s5">5. DELETE: removing a resource</a></li>
+      <li><a href="#s6">6. Choosing a 4xx code: blame the cause</a></li>
+      <li><a href="#practice">Worked example and practice</a></li>
+      <li><a href="#summary">Summary</a></li>
+      <li><a href="#further">Go further</a></li>
+    </ol>
+  </nav>
+
+  <section id="warm-up">
+    <h2>Warm-up <span class="section-time">1 min</span></h2>
+    <div class="check">
+      <span class="label">Recall</span>
+      <p>From your session on resources: what is the difference between <code>/users</code> and <code>/users/123</code>, and why is <code>/getUser/123</code> a poor URL?</p>
+      <details>
+        <summary>Check your answer</summary>
+        <p><code>/users</code> is the collection endpoint (all users). <code>/users/123</code> is one resource inside it. URLs name things, not actions, so <code>/getUser/123</code> puts a verb in the name. Today that verb moves to the HTTP method: <code>GET /users/123</code> already says "get".</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="s1">
+    <h2>1. GET: reading without changing anything <span class="section-time">3 min</span></h2>
+    <p>Start with a handler that holds one user in a dictionary and returns it.</p>
+<pre><code>users = {123: {"name": "Ana", "email": "ana@x.com", "plan": "free"}}
+
+@app.get("/users/&lt;int:uid&gt;")
+def read_user(uid):
+    user = users.get(uid)
+    if user is None:
+        return {"error": "not found"}, 404
+    return user, 200</code></pre>
+    <p>The client sends this request:</p>
+<pre><code>GET /users/123 HTTP/1.1
+Host: api.example.com</code></pre>
+    <p>Trace it. The request arrives. Flask matches the path and passes <code>uid = 123</code>. The handler looks up key 123 and finds Ana's record. It returns that record as JSON with status <code>200</code>. Nothing was written, so <code>users</code> is exactly as it was.</p>
+    <p>Now send it three times. After the first, second and third request the dictionary is identical, and each response is identical too. Send <code>GET /users/999</code> instead and the lookup finds nothing, so the handler returns <code>404</code> (section 6 explains that code). Again, the dictionary is untouched.</p>
+    <p>Now a bad design. Someone writes a handler that removes a user when it is visited:</p>
+<pre><code>@app.get("/users/&lt;int:uid&gt;/delete")
+def delete_user_badly(uid):
+    users.pop(uid, None)
+    return {"deleted": uid}, 200</code></pre>
+    <p>Trace what happens when this page is linked from an admin screen. Tools may fetch a link without anyone clicking it: a search crawler, a link-preview service, a prefetching extension. One of them sends <code>GET /users/123/delete</code>. The handler pops key 123. Ana is gone. Later a retry library repeats the request. Nobody asked for a delete, and every tool did what it is allowed to do with a GET.</p>
+    <p>The good handler has a name for what it does. GET is a <dfn>safe</dfn> method: it only retrieves data and does not change server state. GET asks for a representation of a resource, and a successful one returns <code>200 OK</code> with that representation in the body (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods">MDN: HTTP request methods</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">MDN: HTTP response status codes</a>).</p>
+    <aside class="note">A GET should not carry a request body either; filters go in the query string, as in <code>/orders?status=paid</code>.</aside>
+
+    <div class="box why">
+      <span class="label">Why this works</span>
+      <p>GET makes a promise: "I only read." Because of that promise, browsers, caches, crawlers and retry logic can repeat a GET freely without harming data. The bad handler broke the promise, so every tool that trusted it became dangerous. And <code>200</code> here means the body holds the thing you asked for.</p>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>Which of these is a bad use of GET?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="This only filters a list of orders, so it reads and changes nothing. Query parameters are a normal way to filter.">GET /orders?status=paid, filters the list</button></li>
+        <li><button type="button" data-correct="false" data-why="This reads one user by id. It is the textbook GET.">GET /users/5, shows one user</button></li>
+        <li><button type="button" data-correct="true" data-why="Cancelling changes the order, and a prefetcher or crawler could fire it. A state-changing action needs a method that is not safe, and you meet those next.">GET /orders/9/cancel, cancels order</button></li>
+        <li><button type="button" data-correct="false" data-why="This reads the second page of the user list. Paging only selects which rows to read.">GET /users?page=2, shows page two</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p>The third option. It changes server state, which a GET must never do. The other three only read.</p>
+      </details>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>A page has a "Log out" link that points at <code>GET /logout</code>, and the handler ends the session. A prefetching tool follows it. What is the best fix?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="Prefetchers and crawlers are allowed to fetch any GET link, so hiding the link does not remove the risk.">Hide the link from crawlers with a robots.txt file</button></li>
+        <li><button type="button" data-correct="false" data-why="Ending a session changes state. A GET that does it breaks the safe promise whatever the response says.">Keep the GET, but return a 200 with a warning</button></li>
+        <li><button type="button" data-correct="true" data-why="Right. Ending a session changes state, so it needs a method that is not safe. Tools only fetch with GET on their own.">Use a state-changing method such as POST for it</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p>The third option. A state change does not belong behind a GET, whatever hides or decorates the link.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="s2">
+    <h2>2. POST: creating a new resource in a collection <span class="section-time">4 min</span></h2>
+    <p>A client wants to place an order. It does not know the order's id yet, because the server has not made one. So it sends the request to the collection:</p>
+<pre><code>POST /orders HTTP/1.1
+Content-Type: application/json
+
+{"item": "keyboard", "qty": 1}</code></pre>
+<pre><code>orders = []          # 40 orders so far
+
+@app.post("/orders")
+def create_order():
+    body = request.get_json()
+    # teaching shortcut: a real server uses a counter or database id, never reused
+    order = {"id": len(orders) + 1,
+             "item": body["item"], "qty": body["qty"]}
+    orders.append(order)
+    return order, 201, {"Location": f"/orders/{order['id']}"}</code></pre>
+    <p>Trace it. The list holds 40 orders. The handler reads the body, builds a dict with id <code>len(orders) + 1</code>, which is 41, and appends it. The list now has 41 entries. The response is <code>201 Created</code>, a <code>Location: /orders/41</code> header, and the new order as the body.</p>
+    <p>Now the failure. The client's request left the phone, the server did the work, but the reply was lost and the client timed out. It cannot know whether the order was made, so it sends the same request again. The handler runs again: <code>len(orders) + 1</code> is now 42, so a second keyboard order is appended. The list has 42 entries. Two identical orders exist, and the customer is billed twice.</p>
+
+    <figure>
+      <svg viewBox="0 0 640 300" role="img" aria-labelledby="fig1-title">
+        <title id="fig1-title">A client sends POST /orders twice and the server ends with two orders</title>
+        <defs>
+          <marker id="arrow1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-width="1.5">
+          <line x1="110" y1="50" x2="110" y2="280" stroke-dasharray="4 4"/>
+          <line x1="530" y1="50" x2="530" y2="280" stroke-dasharray="4 4"/>
+          <line x1="112" y1="100" x2="526" y2="100" marker-end="url(#arrow1)"/>
+          <line x1="526" y1="140" x2="360" y2="140" stroke-dasharray="6 4"/>
+          <line x1="112" y1="190" x2="526" y2="190" marker-end="url(#arrow1)" style="stroke: var(--warn)"/>
+          <line x1="526" y1="230" x2="112" y2="230" marker-end="url(#arrow1)"/>
+        </g>
+        <g fill="currentColor" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+          <text x="110" y="30" font-weight="600">Client</text>
+          <text x="530" y="30" font-weight="600">Server</text>
+          <text x="320" y="92">POST /orders</text>
+          <text x="320" y="132">201 (lost: never arrives)</text>
+          <text x="320" y="182" style="fill: var(--warn)">POST /orders (retry)</text>
+          <text x="320" y="222">201 Location: /orders/42</text>
+          <text x="320" y="270" style="fill: var(--warn)">orders now holds 41 and 42: a duplicate</text>
+        </g>
+      </svg>
+      <figcaption>Figure 1. The retry is a new action to the server, so it creates a second order. The same retry with PUT, in section 3, will not. The dashed line is a reply that never arrived, so it stops short of the client.</figcaption>
+    </figure>
+
+    <p>The method here is <dfn>POST</dfn>: it submits an entity to a resource, often causing a change in state or side effects (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods">MDN: HTTP request methods</a>), and successive identical POSTs may have additional effects, such as creating the same order several times (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/POST">MDN: POST</a>). The success code has a name too: <dfn>201 Created</dfn> means the request succeeded and a new resource was created, and it is typically the response to a POST (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">MDN: status codes</a>). Sending a <code>Location</code> header that points at the new resource is the common convention, so the client learns the new id at once.</p>
+
+    <aside class="note">Real APIs avoid the duplicate by having the client send a unique idempotency key with the POST; the server stores the first result and returns it on a repeat (<a href="https://docs.stripe.com/api/idempotent_requests">Stripe: idempotent requests</a>). A later lesson covers it.</aside>
+
+    <div class="box why">
+      <span class="label">Why this works</span>
+      <p>The client does not know the new id, so it posts to the collection and lets the server mint one. Each POST is a new action, so repeating it adds another one, and POST is not safe either, since it changes state. 201 tells the client that something new exists, and where to find it.</p>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>A client sends <code>POST /users</code> with a valid body and the server creates the user. Which response fits best?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="200 is not wrong in every API, but it does not signal that something new was created. It is the habit of answering 200 to everything.">200 OK with the new user in the body</button></li>
+        <li><button type="button" data-correct="true" data-why="Yes. 201 says a resource was created, and Location tells the client the new id.">201 Created with Location set to /users/124</button></li>
+        <li><button type="button" data-correct="false" data-why="204 means no body, so the client would never learn the new user's id.">204 No Content with an empty response body</button></li>
+        <li><button type="button" data-correct="false" data-why="202 means the work is accepted but not done. Here the user already exists.">202 Accepted, with the work still pending</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p>The second option: <code>201 Created</code> with a <code>Location</code> header for the new user.</p>
+      </details>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>Which request creates a new order whose id the server chooses?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="That URL names one existing order, and a POST there says nothing about creating a sibling. The client also cannot know the id yet.">POST /orders/41, the existing order</button></li>
+        <li><button type="button" data-correct="false" data-why="A GET is safe and must not create anything.">GET /orders/new, the creation page</button></li>
+        <li><button type="button" data-correct="true" data-why="Right. The target is the collection, and the server mints the id.">POST /orders, the collection itself</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p>The third option. Post to the collection, <code>/orders</code>, not to an order that already exists.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="s3">
+    <h2>3. PUT: replacing a resource, and idempotency <span class="section-time">6 min</span></h2>
+    <p>Ana changes her email. This time the client names the exact URL, because user 123 already exists:</p>
+<pre><code>PUT /users/123 HTTP/1.1
+Content-Type: application/json
+
+{"name": "Ana", "email": "ana@new.com", "plan": "free"}</code></pre>
+<pre><code>@app.put("/users/&lt;int:uid&gt;")
+def replace_user(uid):
+    existed = uid in users
+    users[uid] = request.get_json()      # replace the whole record
+    return ("", 204) if existed else (users[uid], 201)</code></pre>
+    <p>Trace it. The handler checks that key 123 exists: it does. It assigns the body to <code>users[123]</code>, overwriting the old record. Ana's email is now <code>ana@new.com</code>. The response is <code>204 No Content</code>: the update worked and there is no body to send (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">MDN: 204</a>). A <code>200 OK</code> with the record is also fine.</p>
+    <p>Now do the same retry as in section 2. Send the PUT a second and third time. Each time the handler overwrites key 123 with the same body. After one request, two and three, the record is identical, and <code>users</code> still has exactly one Ana. Compare that with POST: one record here, two orders there, though both retries had the same shape.</p>
+
+    <figure>
+      <svg viewBox="0 0 640 300" role="img" aria-labelledby="fig2-title">
+        <title id="fig2-title">A client sends PUT /users/123 twice and the server still holds one identical record</title>
+        <defs>
+          <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-width="1.5">
+          <line x1="110" y1="50" x2="110" y2="280" stroke-dasharray="4 4"/>
+          <line x1="530" y1="50" x2="530" y2="280" stroke-dasharray="4 4"/>
+          <line x1="112" y1="100" x2="526" y2="100" marker-end="url(#arrow2)"/>
+          <line x1="526" y1="140" x2="360" y2="140" stroke-dasharray="6 4"/>
+          <line x1="112" y1="190" x2="526" y2="190" marker-end="url(#arrow2)" style="stroke: var(--ok)"/>
+          <line x1="526" y1="230" x2="112" y2="230" marker-end="url(#arrow2)"/>
+        </g>
+        <g fill="currentColor" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+          <text x="110" y="30" font-weight="600">Client</text>
+          <text x="530" y="30" font-weight="600">Server</text>
+          <text x="320" y="92">PUT /users/123</text>
+          <text x="320" y="132">204 (lost: never arrives)</text>
+          <text x="320" y="182" style="fill: var(--ok)">PUT /users/123 (retry)</text>
+          <text x="320" y="222">204 No Content</text>
+          <text x="320" y="270" style="fill: var(--ok)">users[123] is the same single record</text>
+        </g>
+      </svg>
+      <figcaption>Figure 2. Same retry as Figure 1, different ending: the second PUT lands on the same URL with the same body, so nothing new appears. Compare the last line of each figure. The dashed line is a reply that never arrived.</figcaption>
+    </figure>
+
+    <aside class="note">A PUT may also create a resource at a URL the client chose. In the handler above, <code>PUT /users/200</code> with no user 200 stores the body and returns <code>201 Created</code>. The server must send 201 when a PUT creates, and 200 or 204 when it modifies (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/PUT">MDN: PUT</a>). The handler also trusts the whole body; a real one keeps only the fields it allows and checks who is calling, because the body is untrusted input.</aside>
+    <p>Now a failure. A careless client sends <code>PUT /users/123</code> with <code>{"name": "Ana", "email": "ana@new.com"}</code> and no <code>plan</code>. The handler replaces the record with that body. Ana's stored record has no <code>plan</code> any more. PUT replaces the whole resource, so any field left out is lost.</p>
+    <p>That repeatable behavior has a name. <dfn>Idempotent</dfn> means that calling a request once is no different from calling it several times: the server ends in the same state (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/PUT">MDN: PUT</a>). <dfn>PUT</dfn> replaces all current representations of the target resource with the request content, and it is idempotent. Every safe method is idempotent too, so GET is both; PUT is idempotent but not safe, since it changes state (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods">MDN: HTTP request methods</a>).</p>
+
+    <div class="box why">
+      <span class="label">Why this works</span>
+      <p>PUT says "make the resource at this URL look exactly like this body", and the end state is the same no matter how many times you apply it. POST says "add something new", so repeats add more. A resource cannot treat a request in a manner inconsistent with its method's semantics, so the method is a contract, not a hint (<a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110, section 3.1</a>).</p>
+    </div>
+
+    <div class="box misconception">
+      <span class="label">A common mix-up: "POST and PUT are interchangeable"</span>
+      <p>It is tempting because both send a body. They differ in two ways you just traced. Who chooses the URL: POST goes to a collection and the server picks the id; PUT goes to a URL the client names. And what a repeat does: a second POST makes a second order, a second PUT changes nothing. The difference between PUT and POST is that PUT is idempotent (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/PUT">MDN: PUT</a>). Swap them and a retry silently duplicates data.</p>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>A mobile client retries a request after a network drop. Which one is safe to retry blindly?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="true" data-why="Yes. It sets the whole record to the same state every time, so a repeat changes nothing.">PUT /users/123 with a full body</button></li>
+        <li><button type="button" data-correct="false" data-why="A retry creates a second order, exactly like Figure 1.">POST /orders with a new item</button></li>
+        <li><button type="button" data-correct="false" data-why="Adding 10 points twice gives 20. The action says add, not set.">POST /users/123/credit adding 10 points</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p>The first option. The POST to <code>/orders</code> would create a duplicate, and the credit POST would add the 10 points twice.</p>
+      </details>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>A shop client repeats a request three times after a flaky connection. Which one leaves the product's price at the same value after all three?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="Each repeat lowers the price again: 100, 90, 80. The action says subtract, not set.">POST /products/8/discount, taking 10 off the price</button></li>
+        <li><button type="button" data-correct="false" data-why="Each repeat adds another price-change record, so the server holds three different results.">POST /products/8/price-changes, adding a new record</button></li>
+        <li><button type="button" data-correct="true" data-why="Right. It sets the whole product to the same state, so the price is the same after one call or three.">PUT /products/8 with the full product and its new price</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p>The third option. Ask whether the request says "make it look like this" (repeatable) or "do this again" (not).</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="s4">
+    <h2>4. PATCH: changing only some fields <span class="section-time">3 min</span></h2>
+    <p>Section 3's data-loss case had one intent: change one thing about Ana. Here is a request that says only that:</p>
+<pre><code>PATCH /users/123 HTTP/1.1
+Content-Type: application/json
+
+{"plan": "pro"}</code></pre>
+<pre><code>@app.patch("/users/&lt;int:uid&gt;")
+def patch_user(uid):
+    user = users.get(uid)
+    if user is None:
+        return {"error": "not found"}, 404
+    user.update(request.get_json())      # merge only the sent fields
+    return user, 200</code></pre>
+    <aside class="note">This handler merges whatever fields the client sends, so a client could set its own <code>plan</code>. A real handler accepts only a fixed list of editable fields, and a billing field like <code>plan</code> changes only after the server checks who is calling.</aside>
+    <p>Trace it. The handler fetches Ana's record: name Ana, email <code>ana@new.com</code>, plan free. <code>update</code> merges the body in: only <code>plan</code> is touched and becomes <code>pro</code>. Name and email stay. The response is <code>200</code> with the updated user, or <code>204</code> with no body.</p>
+    <p>Send the same request three times. After the first the plan is <code>pro</code>; after the second and third it is still <code>pro</code>. This style of patch is naturally repeatable. Contrast it with the PUT that forgot <code>plan</code>: same user, same intent, but nothing was lost this time.</p>
+    <p>Now a different kind of patch body, written as an instruction rather than a value:</p>
+<pre><code>PATCH /users/123
+{"op": "increment", "field": "login_count"}</code></pre>
+    <p>A handler built for that body (not the merge handler above) adds 1 to <code>login_count</code>. Trace it three times: 0 becomes 1, then 2, then 3. A repeat changes the state again, so this patch is not idempotent.</p>
+    <p>The method is <dfn>PATCH</dfn>: it applies a partial modification, and its body is a set of instructions for changing the resource, whereas PUT is a complete replacement. Success is any 2xx, such as <code>204 No Content</code> (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/PATCH">MDN: PATCH</a>).</p>
+    <p>PUT is always idempotent; PATCH may not be, as in MDN's example of a change that increments an auto-incrementing counter. So PATCH is not idempotent by default; each patch body decides.</p>
+
+    <div class="box why">
+      <span class="label">Why this works</span>
+      <p>The body of a PATCH describes a change, not the final state. Whether a repeat has any further effect depends on what the change says: "set plan to pro" lands in the same place every time, "add one" does not. PUT always gives the final state, so it is always repeatable.</p>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>A user edits only their display name in a form. Which request fits best, and why?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="GET is safe: it can only read, so it cannot save a new name.">GET /users/123 with the name in query parameters</button></li>
+        <li><button type="button" data-correct="false" data-why="POST would suggest creating a new resource, and the user already exists.">POST /users/123 with the new name sent</button></li>
+        <li><button type="button" data-correct="false" data-why="Valid, but the client must resend every field and risks overwriting a field that changed elsewhere.">PUT /users/123 with every field resent</button></li>
+        <li><button type="button" data-correct="true" data-why="Yes. One field changes, so the body names only that field and the others are untouched.">PATCH /users/123 with only the name</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p>The fourth option, PATCH with the name. PUT also works but forces a full resend.</p>
+      </details>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>Is <code>PATCH /orders/41</code> with <code>{"qty": 2}</code> idempotent, if the handler sets qty to the value sent?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="true" data-why="Yes. Setting qty to 2 gives the same state on every repeat, so this PATCH happens to be idempotent.">Yes, because it sets a value rather than adding</button></li>
+        <li><button type="button" data-correct="false" data-why="Not true: it depends on the body. Set-style patches like this one repeat safely; only add-style ones do not.">No, because every PATCH is non-idempotent in practice</button></li>
+        <li><button type="button" data-correct="false" data-why="Idempotency is about the final server state, not about whether the request has a body.">No, because the request carries a JSON body</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p>The first option. Setting <code>qty</code> to 2 gives the same state every time. An instruction like "increase qty by 1" would not.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="s5">
+    <h2>5. DELETE: removing a resource <span class="section-time">3 min</span></h2>
+    <p>Ana closes her account. Assume the caller is allowed to do that:</p>
+    <aside class="note">The server decides who may delete from the authenticated session or token it holds, never from a field in the request body such as <code>"role": "admin"</code>. Authentication is a later topic.</aside>
+<pre><code>DELETE /users/123 HTTP/1.1
+Host: api.example.com</code></pre>
+<pre><code>@app.delete("/users/&lt;int:uid&gt;")
+def delete_user(uid):
+    if users.pop(uid, None) is None:
+        return {"error": "not found"}, 404
+    return "", 204</code></pre>
+    <p>Trace the first request. <code>pop</code> removes key 123 and returns the old record, so the check passes. The handler returns <code>204</code> with no body. Now the client retries. <code>pop</code> finds nothing and returns <code>None</code>, so the handler returns <code>404</code>.</p>
+    <table>
+      <thead><tr><th>After</th><th>Is user 123 present?</th><th>Response</th></tr></thead>
+      <tbody>
+        <tr><td>Before any request</td><td>yes</td><td>-</td></tr>
+        <tr><td>Request 1</td><td>no</td><td>204 No Content</td></tr>
+        <tr><td>Request 2</td><td>no</td><td>404 Not Found</td></tr>
+      </tbody>
+    </table>
+    <p>The state after request 1 and request 2 is the same: Ana is absent. Only the response differs.</p>
+    <p><dfn>DELETE</dfn> removes the resource, and it is idempotent but not safe (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/DELETE">MDN: DELETE</a>). In this handler a repeat returns 404, so the code changes while the state does not.</p>
+    <aside class="note">Other success codes are allowed: <code>200 OK</code> with a body describing the outcome, or <code>202 Accepted</code> when the deletion is queued but not done yet (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/DELETE">MDN: DELETE</a>). Whether a client treats a 404 on a retried DELETE as "already gone" is its own decision; it is not something the spec requires.</aside>
+
+    <div class="box why">
+      <span class="label">Why this works</span>
+      <p>Idempotent describes the server state, not the response code. The goal state "this user does not exist" is reached by the first call and stays that way, however many times it is repeated. So a client whose own retried DELETE gets 404 can usually read it as "the goal state holds", though it cannot tell whether its first call or someone else's removed the resource.</p>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>A mobile app sends <code>DELETE /sessions/abc</code> to sign out, loses signal, and sends it again. The first reply never arrived; the second says 404. What should the app conclude?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="Think about the state, not the code. After a DELETE the session is absent, and a 404 is consistent with that.">The sign-out failed, so it must be sent a third time</button></li>
+        <li><button type="button" data-correct="false" data-why="Nothing says a repeat must return the same code. Idempotent is about the final state, which matches.">The server is broken, because the two codes differ</button></li>
+        <li><button type="button" data-correct="true" data-why="Right. The session is gone either way, which is the state the app wanted.">The session is gone, so the sign-out succeeded</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p>The third option. Idempotent is about the state of the server, not the response code.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="s6">
+    <h2>6. Choosing a 4xx code: blame the cause <span class="section-time">4 min</span></h2>
+    <p>Four requests fail against the same handlers. For each, ask one question: what is wrong with the request?</p>
+    <p><strong>1. Broken JSON.</strong> <code>POST /users</code> with the body <code>{"name": </code>. The server cannot parse it. The request is malformed, a client error: <code>400 Bad Request</code>.</p>
+    <p><strong>2. Missing resource.</strong> <code>GET /users/999</code>. The endpoint is valid, the user does not exist: <code>404 Not Found</code>.</p>
+    <p><strong>3. Conflict.</strong> <code>POST /users</code> with an email that already exists. The JSON is fine and the shape is right, but it clashes with current state: <code>409 Conflict</code>.</p>
+    <p><strong>4. Invalid content.</strong> <code>POST /users</code> with valid JSON but <code>"email": "not-an-email"</code>. It parsed fine and means nothing sensible: <code>422 Unprocessable Content</code>.</p>
+
+    <p>These are the <dfn>4xx</dfn> status codes: they say what was wrong with the request, so the client knows it must change something before trying again (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">MDN: HTTP response status codes</a>).</p>
+    <aside class="note">Using 422 for bad values and 400 for unreadable requests is a team convention that MDN's definitions support; some APIs use 400 for both. Pick one and apply it consistently; the next lesson (O3) builds on that. Your framework usually sends <code>405 Method Not Allowed</code> for you when a URL does not support a method, such as <code>DELETE /users</code> on the whole collection. Authentication codes 401 and 403 are a later topic.</aside>
+
+    <div class="box why">
+      <span class="label">Why this works</span>
+      <p>The status code is the machine-readable first answer to "what went wrong and who should fix it". A frontend can branch on the code before it reads any message. Returning 200 with <code>{"error": ...}</code> hides that signal, and the 4xx class says outright that the client is at fault.</p>
+    </div>
+
+    <div class="box misconception">
+      <span class="label">A common mix-up: "200 whenever the request reaches the server"</span>
+      <p>It feels natural: the server answered, so 200. But 200 does not mean "the request arrived"; its meaning depends on the method, and the class of the code, 2xx success or 4xx client fault, tells success from failure (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">MDN: HTTP response status codes</a>). Trace what happens if the server returns <code>200 {"error": "not found"}</code> for a missing user. The frontend runs <code>if response.ok: show(user)</code>. <code>ok</code> is true for any 2xx, so it renders a user named undefined, and the failure goes unnoticed.</p>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>A client sends <code>PUT /users/123</code> and the body is cut off halfway: <code>{"name": "Ana", "em</code>. Which code fits?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="The server cannot even read the body, so the problem is not the values inside it.">422 Unprocessable Content, because the data is bad</button></li>
+        <li><button type="button" data-correct="true" data-why="The body cannot be parsed, so the request is malformed: a client error.">400 Bad Request, because it is malformed</button></li>
+        <li><button type="button" data-correct="false" data-why="200 would hide the failure from any client that checks the status.">200 OK, because the request arrived</button></li>
+        <li><button type="button" data-correct="false" data-why="Nothing in the server's current state clashes with an unreadable body.">409 Conflict, because the write is refused</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p>The second option, 400: the body is unreadable, so the request is malformed.</p>
+      </details>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>A client sends <code>PATCH /orders/9999</code> with <code>{"status": "shipped"}</code>, but no order 9999 exists. Which code, and why?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="The request is readable and well-formed, so it is not malformed.">400 Bad Request, because of the bad id</button></li>
+        <li><button type="button" data-correct="false" data-why="Conflict means a clash with current state. A missing resource has a more specific code.">409 Conflict, because the order is absent</button></li>
+        <li><button type="button" data-correct="false" data-why="The body is fine, and the problem is the URL, which has a more specific code.">422 Unprocessable Content, because of the id</button></li>
+        <li><button type="button" data-correct="true" data-why="The endpoint is valid and the resource named in the URL is not there.">404 Not Found, because that URL has no order</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p>The fourth option, 404: valid endpoint, no such resource. If the missing id sat inside a POST body instead, many teams would choose 422, because the URL itself exists.</p>
+      </details>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>A client sends <code>PATCH /orders/41</code> with <code>{"status": "cancelled"}</code>, but order 41 has already shipped and the shop does not allow that. Which code, and why?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="The request is well-formed and the order exists, so 400 and 404 fit poorly.">404 Not Found, because the cancel failed</button></li>
+        <li><button type="button" data-correct="false" data-why="200 would tell the client the cancel worked when it did not.">200 OK, with an error described in the body</button></li>
+        <li><button type="button" data-correct="true" data-why="The request is valid, but it clashes with the order's current state, which is exactly 409.">409 Conflict, because of the order's state</button></li>
+        <li><button type="button" data-correct="false" data-why="The body is valid. The problem is the state, not the values, so 422 fits poorly.">422 Unprocessable Content, as the value is wrong</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p>The third option, 409: the request is fine on its own but clashes with current state. For each of the three checks, ask what is wrong with the request.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="practice">
+    <h2>Worked example and practice <span class="section-time">5 min</span></h2>
+    <div class="box worked">
+      <span class="label">Worked example: an <code>/orders</code> feature</span>
+      <p>Design the method and codes for six operations. For each: what changes on the server, is a repeat harmful, so which method, the success code, the likely failure code.</p>
+      <ol>
+        <li><strong>View an order.</strong> Nothing changes, a repeat is harmless: GET <code>/orders/41</code>, 200, failure 404.</li>
+        <li><strong>Place an order.</strong> A new thing, server-chosen id, a repeat duplicates: POST <code>/orders</code>, 201 with Location, failure 422 for a bad body.</li>
+        <li><strong>Replace the shipping address record.</strong> Full replacement at a known URL, a repeat is harmless: PUT <code>/orders/41/address</code>, 200 or 204, failure 422.</li>
+        <li><strong>Mark an order as shipped.</strong> One field changes: PATCH <code>/orders/41</code> with <code>{"status": "shipped"}</code>, 200 or 204. A repeat sets the same value, so it is harmless. Only shop staff may set it, which the server checks from the session, not the body. Failure: 409 if the order was already cancelled, because the request clashes with its current state.</li>
+        <li><strong>Cancel an order.</strong> The order stays on record with a new status: PATCH <code>/orders/41</code> with <code>{"status": "cancelled"}</code>, 200 or 204, failure 409 if it already shipped.</li>
+        <li><strong>Purge a cancelled order's record.</strong> Removes it: DELETE <code>/orders/41</code>, 204, failure 404 on a repeat.</li>
+      </ol>
+      <table>
+        <thead><tr><th>Operation</th><th>Method</th><th>Safe</th><th>Idempotent</th><th>Success</th><th>Failure</th></tr></thead>
+        <tbody>
+          <tr><td>View</td><td>GET</td><td>yes</td><td>yes</td><td>200</td><td>404</td></tr>
+          <tr><td>Place</td><td>POST</td><td>no</td><td>no</td><td>201</td><td>422</td></tr>
+          <tr><td>Replace address</td><td>PUT</td><td>no</td><td>yes</td><td>200/204</td><td>422</td></tr>
+          <tr><td>Mark shipped</td><td>PATCH</td><td>no</td><td>yes here (sets a value)</td><td>200/204</td><td>409</td></tr>
+          <tr><td>Cancel</td><td>PATCH</td><td>no</td><td>yes here (sets a value)</td><td>200/204</td><td>409</td></tr>
+          <tr><td>Purge record</td><td>DELETE</td><td>no</td><td>yes</td><td>204</td><td>404</td></tr>
+        </tbody>
+      </table>
+      <p>The decision flow behind every row:</p>
+      <figure>
+        <svg viewBox="0 0 640 400" role="img" aria-labelledby="fig3-title">
+          <title id="fig3-title">Decision flow: reads only gives GET, new thing with server-chosen id gives POST, full replacement gives PUT, partial change gives PATCH, removal gives DELETE</title>
+          <defs>
+            <marker id="arrow3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+            </marker>
+          </defs>
+          <g fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="20" y="10" width="360" height="50" rx="8"/>
+            <rect x="20" y="85" width="360" height="50" rx="8"/>
+            <rect x="20" y="160" width="360" height="50" rx="8"/>
+            <rect x="20" y="235" width="360" height="50" rx="8"/>
+            <rect x="20" y="310" width="360" height="50" rx="8"/>
+            <rect x="460" y="10" width="160" height="50" rx="8" style="stroke: var(--accent)"/>
+            <rect x="460" y="85" width="160" height="50" rx="8" style="stroke: var(--accent)"/>
+            <rect x="460" y="160" width="160" height="50" rx="8" style="stroke: var(--accent)"/>
+            <rect x="460" y="235" width="160" height="50" rx="8" style="stroke: var(--accent)"/>
+            <rect x="460" y="310" width="160" height="50" rx="8" style="stroke: var(--accent)"/>
+            <line x1="380" y1="35" x2="456" y2="35" marker-end="url(#arrow3)"/>
+            <line x1="380" y1="110" x2="456" y2="110" marker-end="url(#arrow3)"/>
+            <line x1="380" y1="185" x2="456" y2="185" marker-end="url(#arrow3)"/>
+            <line x1="380" y1="260" x2="456" y2="260" marker-end="url(#arrow3)"/>
+            <line x1="380" y1="335" x2="456" y2="335" marker-end="url(#arrow3)"/>
+            <line x1="200" y1="60" x2="200" y2="83" marker-end="url(#arrow3)"/>
+            <line x1="200" y1="135" x2="200" y2="158" marker-end="url(#arrow3)"/>
+            <line x1="200" y1="210" x2="200" y2="233" marker-end="url(#arrow3)"/>
+            <line x1="200" y1="285" x2="200" y2="308" marker-end="url(#arrow3)"/>
+          </g>
+          <g fill="currentColor" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+            <text x="200" y="41">Only reads?</text>
+            <text x="200" y="116">New thing, server picks id?</text>
+            <text x="200" y="191">Full replace at a known URL?</text>
+            <text x="200" y="266">Partial change?</text>
+            <text x="200" y="341">Removes it?</text>
+            <text x="418" y="27" font-size="18">yes</text>
+            <text x="418" y="102" font-size="18">yes</text>
+            <text x="418" y="177" font-size="18">yes</text>
+            <text x="418" y="252" font-size="18">yes</text>
+            <text x="418" y="327" font-size="18">yes</text>
+            <text x="228" y="78" font-size="18">no</text>
+            <text x="228" y="153" font-size="18">no</text>
+            <text x="228" y="228" font-size="18">no</text>
+            <text x="228" y="303" font-size="18">no</text>
+            <g style="fill: var(--accent)" font-weight="600">
+              <text x="540" y="41">GET</text>
+              <text x="540" y="116">POST</text>
+              <text x="540" y="191">PUT</text>
+              <text x="540" y="266">PATCH</text>
+              <text x="540" y="341">DELETE</text>
+            </g>
+          </g>
+        </svg>
+        <figcaption>Figure 3. Read each question top to bottom. If the answer is yes, go right; if no, go down. The first yes gives the method. If the last answer is also no, the operation is not one of these five.</figcaption>
+      </figure>
+    </div>
+
+    <div class="check">
+      <span class="label">Your turn: a <code>/users</code> feature</span>
+      <p>Choose the method, the success code and a failure code for each operation, and say in a few words whether a blind retry is harmless (is the method idempotent?). Row 1 is done; row 2 gives the method and you pick the codes; do the rest yourself.</p>
+      <table>
+        <thead><tr><th>Operation</th><th>Method</th><th>Success</th><th>Failure</th></tr></thead>
+        <tbody>
+          <tr><td>1. List users</td><td>GET <code>/users</code></td><td>200</td><td>-</td></tr>
+          <tr><td>2. Register a user</td><td>POST <code>/users</code></td><td>?</td><td>?</td></tr>
+          <tr><td>3. Replace a profile</td><td>?</td><td>?</td><td>?</td></tr>
+          <tr><td>4. Change just the email</td><td>?</td><td>?</td><td>?</td></tr>
+          <tr><td>5. Delete the account</td><td>?</td><td>?</td><td>?</td></tr>
+          <tr><td>6. Register with a duplicate email</td><td>POST <code>/users</code></td><td>-</td><td>?</td></tr>
+          <tr><td>7. Register, but the request body is cut off</td><td>POST <code>/users</code></td><td>-</td><td>?</td></tr>
+        </tbody>
+      </table>
+      <details>
+        <summary>Show a solution</summary>
+        <p>1. GET, 200. A blind retry is harmless. 2. POST, 201 with Location; failure 422 for an invalid email. A blind retry can register the user twice. 3. PUT <code>/users/123</code>, 200 or 204, failure 422 for bad values; a blind retry rewrites the same record. 4. PATCH <code>/users/123</code> with <code>{"email": ...}</code>, 200 or 204, failure 422; a blind retry sets the same value. 5. DELETE <code>/users/123</code>, 204, failure 404; a repeat leaves the same state. 6. 409 Conflict, because the email clashes with an existing user. 7. 400 Bad Request, because the body cannot be parsed.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="summary">
+    <h2>Summary <span class="section-time">1 min</span></h2>
+    <div class="box summary">
+      <p>Six sections, one idea each: five methods, two properties, and a rule for choosing a 4xx code: blame the cause.</p>
+      <ul>
+        <li>GET reads and is safe. POST creates in a collection and answers 201. PUT replaces at a named URL and is idempotent. PATCH changes some fields and may or may not be idempotent. DELETE removes, and its repeat gives the same state but maybe a different code.</li>
+        <li>Safe means no state change. Idempotent means a repeat leaves the same state as one call. Every safe method is idempotent.</li>
+        <li>For a failure, ask what is wrong with the request: 400 malformed, 404 missing, 409 conflict, 422 invalid.</li>
+      </ul>
+      <p><strong>Say it in your own words:</strong> explain to a teammate why retrying a PUT is fine but retrying a POST is risky, without looking back.</p>
+    </div>
+    <aside class="note">Next lesson (O3): consistent error response bodies. Later topics: idempotency keys for safely retrying POST, 3xx and 5xx codes, HEAD and OPTIONS.</aside>
+  </section>
+
+  <section id="further" class="go-further">
+    <h2>Go further</h2>
+    <p><strong>Read or watch next:</strong> <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods">MDN: HTTP request methods</a>, the reference with the safe, idempotent and cacheable table for every method.</p>
+    <ul>
+      <li>The per-method pages this lesson cited: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/POST">POST</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/PUT">PUT</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/PATCH">PATCH</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/DELETE">DELETE</a>.</li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">MDN: HTTP response status codes</a>: every code, grouped by class.</li>
+      <li><a href="https://docs.stripe.com/api/idempotent_requests">Stripe: idempotent requests</a>: how a production API makes POST safe to retry.</li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110: HTTP Semantics</a>: the standard behind the method contracts; it is long, so jump to its sections on methods, safe methods and idempotent methods.</li>
+    </ul>
+  </section>
+
+  <footer class="closing">
+    <p>Anything unclear? Ask me in the chat; I can explain any part again, another way, or go deeper.</p>
+    <p>Ask me for a quiz on this lesson when you want to check what stuck.</p>
+  </footer>
+
+</main>
+<script>
+  // Practice checks: mark the chosen option and explain it at once.
+  document.querySelectorAll("[data-check]").forEach(function (box) {
+    var buttons = box.querySelectorAll("button[data-correct]");
+    var out = box.querySelector(".feedback");
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        buttons.forEach(function (b) { b.classList.remove("right", "wrong"); });
+        var right = button.getAttribute("data-correct") === "true";
+        button.classList.add(right ? "right" : "wrong");
+        if (out) { out.textContent = (right ? "Yes. " : "Not quite. Ask yourself what the example above did in this case. ") + (button.getAttribute("data-why") || ""); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

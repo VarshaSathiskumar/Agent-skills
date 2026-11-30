@@ -1,0 +1,38 @@
+{
+  "id": "0002",
+  "items": [
+    {
+      "id": "q1",
+      "answer": "b",
+      "rationale": "Return 409: a 4xx tells the client the problem is with the request versus current state, so resending will not help until stock changes, and the body says why. Picking a shows M2, treating 200 as 'the request arrived'; 500 and 503 say the server failed or is temporarily down, which invites pointless retries.",
+      "distractors": {"a": "M2"}
+    },
+    {
+      "id": "q2",
+      "answer": "c",
+      "rationale": "The user is authenticated but not permitted, which is 403, so the interceptor shows the permission screen. 401 means missing or invalid credentials; picking it confuses 'who are you' with 'what may you do' and would send a logged-in viewer back to login."
+    },
+    {
+      "id": "q3",
+      "answer": "B",
+      "accepted": ["response b", "b", "the 503", "503", "B (503)", "the 503 response", "B, the 503", "response B (503)", "B after waiting", "B, 503 with Retry-After"],
+      "rationale": "A 503 is a temporary server-side condition, Retry-After says when to retry, and a GET is safe to repeat, so waiting and resending works. A 422 and a 403 are client-side failures: the same input or the same permissions fail again until something changes."
+    },
+    {
+      "id": "q4",
+      "answer": "a",
+      "rationale": "Stable machine-readable codes and field names are the client's contract, so they map to French text and to the input to highlight. Matching or translating message wording breaks when it is edited, and the top-level code alone cannot say which input to highlight."
+    },
+    {
+      "id": "q5",
+      "answer": "c",
+      "rationale": "One envelope with the same keys on every endpoint, including unhandled 500s, lets one handler parse every failure while the status still carries the class. Option a repeats M2 by hiding failures behind 200; b loses structured field details, and d pushes per-endpoint logic into the client.",
+      "distractors": {"a": "M2"}
+    },
+    {
+      "id": "q6",
+      "answer": "d",
+      "rationale": "A request id gives the customer something harmless to quote and lets support find the stack trace in server logs. A trace, an exception class name and a SQL statement all leak internals to the client."
+    }
+  ]
+}

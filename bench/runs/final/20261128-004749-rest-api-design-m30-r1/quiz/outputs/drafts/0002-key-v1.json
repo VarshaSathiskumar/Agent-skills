@@ -1,0 +1,41 @@
+{
+  "id": "0002",
+  "items": [
+    {
+      "id": "q1",
+      "answer": "b",
+      "rationale": "Return 409 with a structured body: the client's generic handling keys off the status class, and a sold-out item is a conflict with current state, not a server fault. Picking a shows M2, treating 200 as 'the request arrived'; c and d use a code that misdescribes the failure.",
+      "distractors": {"a": "M2"}
+    },
+    {
+      "id": "q2",
+      "answer": "c",
+      "rationale": "The user is authenticated but not permitted, which is 403. 401 means missing or invalid credentials, which is not the case here, so the client would wrongly send the user to log in again.",
+      "distractors": {}
+    },
+    {
+      "id": "q3",
+      "answer": "B",
+      "accepted": ["response b", "b", "the 503", "503", "B (503)", "the 503 response"],
+      "rationale": "A 503 is a temporary server-side condition and Retry-After says when to retry, so waiting and resending is safe. A 422 is a client error: the same malformed email will fail again, so the user must fix the input."
+    },
+    {
+      "id": "q4",
+      "answer": "a",
+      "rationale": "Stable machine-readable codes and field names are the contract; the message is for humans and can change. Matching message text breaks on the next edit, and reason phrases and array length carry no reliable meaning for the client.",
+      "distractors": {}
+    },
+    {
+      "id": "q5",
+      "answer": 75,
+      "tolerance": 0,
+      "rationale": "The client honors each Retry-After: 30 s for the first wait and 45 s for the second, so success is at 30 + 45 = 75 s. An answer of 45 or 30 skips one wait."
+    },
+    {
+      "id": "q6",
+      "answer": "d",
+      "rationale": "A duplicate email is a client-caused conflict, so 409 with a stable code tells the client retrying will not help, while the stack trace stays in server logs. Keeping 500 means pointless retries; 200 repeats the M2 mistake of reporting success for a failure.",
+      "distractors": {"b": "M2"}
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "id": "0002",
+  "objective": "O3",
+  "title": "Consistent API errors and how clients handle them",
+  "items": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "A Flask orders API returns HTTP 200 with {\"success\": false, \"error\": \"out of stock\"} when someone orders a sold-out item. The frontend's shared fetch wrapper treats every 200 as a completed order, so customers see a spinner forever. The client must be told that resending the same order will keep failing until stock changes. Which response is best for that?",
+      "options": [
+        {"id": "a", "text": "Keep 200 because the request reached the server, with a failure flag in the body"},
+        {"id": "b", "text": "Return 409 Conflict with a structured error body naming the stock problem"},
+        {"id": "c", "text": "Return 503 Service Unavailable with Retry-After and a structured error body"},
+        {"id": "d", "text": "Return 500 Internal Server Error with a structured error body naming the stock problem"}
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "A frontend interceptor redirects to the login page on every 401 and shows a 'you do not have permission' screen on every 403. A user's session is valid, but the role check fails on DELETE /projects/8, a project that exists and whose existence is not secret. Which status should the API return so the user lands on the right screen?",
+      "options": [
+        {"id": "a", "text": "401, so the user logs in again with an account that can delete"},
+        {"id": "b", "text": "400, so the interceptor shows a generic message for the bad request"},
+        {"id": "c", "text": "403, so the interceptor shows the permission screen for this known user"},
+        {"id": "d", "text": "404, so the interceptor shows a missing page for the project"}
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short",
+      "objective": "O3",
+      "stem": "A mobile app receives three failures. Response A is 422 for a signup form whose email field is malformed. Response B is 503 with the header Retry-After: 30 on a GET /reports. Response C is 403 on a GET /admin. Which response, A, B or C, may the app safely resend unchanged after waiting?"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "Your validation errors return {\"status\": 422, \"code\": \"validation_failed\", \"message\": \"Email looks wrong\", \"details\": [{\"field\": \"email\", \"code\": \"invalid_format\"}]}. The frontend must highlight the email input and show the text in French. What should the client's logic read to do both?",
+      "options": [
+        {"id": "a", "text": "The codes and the field in details, mapped to French strings kept in the client"},
+        {"id": "b", "text": "The message text, lowercased and trimmed, matched against the English sentences it knows"},
+        {"id": "c", "text": "The top-level code only, showing one French validation message above the whole form"},
+        {"id": "d", "text": "The message text, sent to a translation service, with the field guessed from the result"}
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "One shared frontend error handler must cope with three failures today: GET /users/9 gives 404 {\"error\": \"not found\"}; POST /orders gives 422 {\"errors\": [{\"field\": \"qty\", \"msg\": \"too low\"}]}; an unhandled crash gives a 500 HTML page. Which API change best lets that single handler work for every endpoint?",
+      "options": [
+        {"id": "a", "text": "Return 200 with a success flag in the body for all failures, so one parser reads every response"},
+        {"id": "b", "text": "Use one plain-string error field in every JSON body, with the field name written into the sentence"},
+        {"id": "c", "text": "Return one JSON error object with status, code, message and optional details from every endpoint, 500s too"},
+        {"id": "d", "text": "Keep each shape as it is, and let the handler branch on the URL path of the failed request"}
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "Your shared error object has status, code and message. When a 500 happens, a customer must be able to quote something to support, and the response must not expose server internals. Which field is best to add to the object?",
+      "options": [
+        {"id": "a", "text": "The full Python stack trace, so support can read the failing line"},
+        {"id": "b", "text": "The exception class name, so support can search the codebase for it"},
+        {"id": "c", "text": "The failing SQL statement, so support can replay the query"},
+        {"id": "d", "text": "A request id, so support can find the matching server log entry"}
+      ]
+    }
+  ]
+}

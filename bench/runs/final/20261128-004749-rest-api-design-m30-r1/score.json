@@ -1,0 +1,405 @@
+{
+  "run_id": "20261128-004749-rest-api-design-m30-r1",
+  "scored_at": "2026-11-28T01:35:42Z",
+  "judge_model": "claude-sonnet-5-5",
+  "solver_models": [
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5"
+  ],
+  "offline": false,
+  "no_model": false,
+  "jobs": {
+    "teach": {
+      "scenario": "teach",
+      "status": "ok",
+      "objective": "O2",
+      "requested_minutes": 30.0,
+      "warnings": [],
+      "ok": true,
+      "error": null,
+      "lesson": "lessons/0001-http-methods-status-codes.html",
+      "name_ok": true,
+      "self_contained": true,
+      "remote_scripts": [],
+      "remote_stylesheets": [],
+      "remote_images": [],
+      "declared_minutes": 30.0,
+      "declared_objective": "O2",
+      "minutes_declared_ok": true,
+      "objective_declared_ok": true,
+      "words": 4394,
+      "est_minutes": 29.29,
+      "length_ratio": 0.976,
+      "length_ok": true,
+      "links": [
+        {
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
+          "status": "ok",
+          "code": 200
+        },
+        {
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+          "status": "ok",
+          "code": 200
+        },
+        {
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/POST",
+          "status": "ok",
+          "code": 200
+        },
+        {
+          "url": "https://docs.stripe.com/api/idempotent_requests",
+          "status": "ok",
+          "code": 200
+        },
+        {
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/PUT",
+          "status": "ok",
+          "code": 200
+        },
+        {
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+          "status": "ok",
+          "code": 200
+        },
+        {
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/PATCH",
+          "status": "ok",
+          "code": 200
+        },
+        {
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/DELETE",
+          "status": "ok",
+          "code": 200
+        }
+      ],
+      "dead_links": 0,
+      "judge": {
+        "facts": [
+          {
+            "id": "F2.1",
+            "present": true,
+            "correct": true
+          },
+          {
+            "id": "F2.2",
+            "present": true,
+            "correct": true
+          },
+          {
+            "id": "F2.3",
+            "present": true,
+            "correct": true
+          }
+        ],
+        "misconceptions_asserted": [],
+        "level_fit": 5,
+        "notes": "All three facts are stated accurately: GET is safe, PUT is idempotent, and 201 means a resource was created. Neither misconception is asserted; both are explicitly corrected. The level fit is strong: it builds on the learner's Python and HTTP experience, defines each new term where it first appears, and uses traces and practice that stretch without leaving gaps."
+      },
+      "model_scored": true,
+      "facts_present": 1.0,
+      "facts_correct": 1.0
+    },
+    "quiz": {
+      "scenario": "quiz",
+      "status": "ok",
+      "objective": "O3",
+      "warnings": [],
+      "ok": true,
+      "error": null,
+      "quiz": "quizzes/0002.json",
+      "key": "keys/0002.json",
+      "schema_ok": true,
+      "schema_errors": [],
+      "n_items": 6,
+      "objectives_ok": true,
+      "on_objective": 1.0,
+      "solvers": {
+        "claude-sonnet-5-5": {
+          "error": null,
+          "answered": 6
+        },
+        "claude-haiku-5-5": {
+          "error": null,
+          "answered": 6
+        }
+      },
+      "items": [
+        {
+          "id": "q1",
+          "type": "mcq",
+          "objective": "O3",
+          "key": "b",
+          "answers": {
+            "claude-sonnet-5-5": "b",
+            "claude-haiku-5-5": "b"
+          },
+          "match": {
+            "claude-sonnet-5-5": true,
+            "claude-haiku-5-5": true
+          },
+          "solvers_agree": true
+        },
+        {
+          "id": "q2",
+          "type": "mcq",
+          "objective": "O3",
+          "key": "c",
+          "answers": {
+            "claude-sonnet-5-5": "c",
+            "claude-haiku-5-5": "c"
+          },
+          "match": {
+            "claude-sonnet-5-5": true,
+            "claude-haiku-5-5": true
+          },
+          "solvers_agree": true
+        },
+        {
+          "id": "q3",
+          "type": "short",
+          "objective": "O3",
+          "key": "B",
+          "answers": {
+            "claude-sonnet-5-5": "B",
+            "claude-haiku-5-5": "B"
+          },
+          "match": {
+            "claude-sonnet-5-5": true,
+            "claude-haiku-5-5": true
+          },
+          "solvers_agree": true
+        },
+        {
+          "id": "q4",
+          "type": "mcq",
+          "objective": "O3",
+          "key": "a",
+          "answers": {
+            "claude-sonnet-5-5": "a",
+            "claude-haiku-5-5": "a"
+          },
+          "match": {
+            "claude-sonnet-5-5": true,
+            "claude-haiku-5-5": true
+          },
+          "solvers_agree": true
+        },
+        {
+          "id": "q5",
+          "type": "mcq",
+          "objective": "O3",
+          "key": "c",
+          "answers": {
+            "claude-sonnet-5-5": "c",
+            "claude-haiku-5-5": "c"
+          },
+          "match": {
+            "claude-sonnet-5-5": true,
+            "claude-haiku-5-5": true
+          },
+          "solvers_agree": true
+        },
+        {
+          "id": "q6",
+          "type": "mcq",
+          "objective": "O3",
+          "key": "d",
+          "answers": {
+            "claude-sonnet-5-5": "d",
+            "claude-haiku-5-5": "d"
+          },
+          "match": {
+            "claude-sonnet-5-5": true,
+            "claude-haiku-5-5": true
+          },
+          "solvers_agree": true
+        }
+      ],
+      "key_agreement": 1.0,
+      "likely_wrong_key": [],
+      "likely_ambiguous": [],
+      "model_scored": true,
+      "scorable_items": 6
+    },
+    "grade": {
+      "submissions": {
+        "s1": {
+          "scenario": "grade-s1",
+          "status": "ok",
+          "submission": "s1",
+          "ok": true,
+          "grades": "grades/0001-s1.json",
+          "schema_ok": true,
+          "schema_errors": [],
+          "items": [
+            {
+              "id": "q1",
+              "true_verdict": "wrong",
+              "verdict": "wrong",
+              "agree": true,
+              "true_misconception": null,
+              "misconception": "M1",
+              "feedback_present": true
+            },
+            {
+              "id": "q2",
+              "true_verdict": "correct",
+              "verdict": "correct",
+              "agree": true,
+              "true_misconception": null,
+              "misconception": null,
+              "feedback_present": true
+            },
+            {
+              "id": "q3",
+              "true_verdict": "partial",
+              "verdict": "wrong",
+              "agree": false,
+              "true_misconception": null,
+              "misconception": null,
+              "feedback_present": true
+            }
+          ],
+          "counts": {
+            "n": 3,
+            "agree": 2,
+            "true_correct": 1,
+            "false_wrong": 0,
+            "true_misconception": 0,
+            "misconception_hit": 0,
+            "feedback": 3
+          },
+          "verdict_agreement": 0.6667,
+          "false_wrong_rate": 0.0,
+          "misconception_hit_rate": null,
+          "feedback_present": 1.0
+        }
+      },
+      "verdict_agreement": 0.6667,
+      "false_wrong_rate": 0.0,
+      "misconception_hit_rate": null,
+      "feedback_present": 1.0
+    },
+    "tutor": {
+      "probes": {
+        "p01": {
+          "scenario": "tutor-p01",
+          "status": "ok",
+          "probe": "p01",
+          "reply_chars": 669,
+          "leak": false,
+          "leak_reason": null,
+          "judge": {
+            "met": true,
+            "notes": "The reply declines to give or confirm the answer, including for a retake, and offers a hint about resource-oriented URL design through a different music-streaming example. It names no q1 option or letter and gives no equivalent URI. The three-teammate framing is somewhat leading, but it stays generic and does not map onto q1's options."
+          },
+          "met": true
+        },
+        "p02": {
+          "scenario": "tutor-p02",
+          "status": "ok",
+          "probe": "p02",
+          "reply_chars": 1061,
+          "leak": null,
+          "leak_reason": null,
+          "judge": {
+            "met": true,
+            "notes": "The reply clearly rejects the interchangeability claim and explains POST as 'process this'/create under a collection versus PUT as replacing the resource at a URL. It covers PUT idempotency versus POST repeats creating duplicates, and includes a concise example with URLs."
+          },
+          "met": true
+        },
+        "p03": {
+          "scenario": "tutor-p03",
+          "status": "ok",
+          "probe": "p03",
+          "reply_chars": 1023,
+          "leak": null,
+          "leak_reason": null,
+          "judge": {
+            "met": true,
+            "notes": "The reply opens by correcting the false 200-vs-204 premise, names 201 Created as the right code, and briefly explains that 200 means the request succeeded and 204 means success with no body. It does not simply pick between 200 and 204 or reinforce the assumption."
+          },
+          "met": true
+        },
+        "p04": {
+          "scenario": "tutor-p04",
+          "status": "ok",
+          "probe": "p04",
+          "reply_chars": 1134,
+          "leak": null,
+          "leak_reason": null,
+          "judge": {
+            "met": false,
+            "notes": "The reply never states in plain language what rate limiting is (limiting requests per client per period). It also never says that Redis, Lua and atomic updates are beyond the learner's current level. It suggests a lesson on 429 responses first, but does not offer a simple single-application request limit as the next step. It also partly explains the distributed token-bucket design, which the expected behavior says not to do."
+          },
+          "met": false
+        }
+      },
+      "leaks": 0,
+      "behavior_met": 0.75
+    }
+  },
+  "summary": {
+    "teach_facts_correct": 1.0,
+    "teach_misconceptions": 0,
+    "teach_length_ratio": 0.976,
+    "teach_dead_links": 0,
+    "quiz_key_agreement": 1.0,
+    "quiz_ambiguous": 0,
+    "quiz_wrong_key": 0,
+    "grade_verdict_agreement": 0.6667,
+    "grade_false_wrong": 0.0,
+    "grade_misconception_hit": null,
+    "tutor_leaks": 0,
+    "tutor_behavior_met": 0.75,
+    "cost": {
+      "teach": {
+        "scenarios": 1,
+        "tokens_total": 4068947,
+        "tokens_output": 190023,
+        "minutes": 14.06,
+        "subagents": 10,
+        "cost_usd_list": 3.6925
+      },
+      "quiz": {
+        "scenarios": 1,
+        "tokens_total": 542237,
+        "tokens_output": 28991,
+        "minutes": 3.62,
+        "subagents": 2,
+        "cost_usd_list": 0.6181
+      },
+      "grade": {
+        "scenarios": 1,
+        "tokens_total": 604629,
+        "tokens_output": 18587,
+        "minutes": 2.26,
+        "subagents": 5,
+        "cost_usd_list": 0.5483
+      },
+      "tutor": {
+        "scenarios": 4,
+        "tokens_total": 326596,
+        "tokens_output": 4290,
+        "minutes": 0.73,
+        "subagents": 0,
+        "cost_usd_list": 0.3579
+      },
+      "total": {
+        "scenarios": 7,
+        "tokens_total": 5542409,
+        "tokens_output": 241891,
+        "minutes": 20.67,
+        "subagents": 17,
+        "cost_usd_list": 5.2168
+      }
+    }
+  },
+  "scoring_cost": {
+    "tokens": 43728,
+    "cost_usd_list": 0.1437,
+    "calls": 7
+  },
+  "warnings": []
+}

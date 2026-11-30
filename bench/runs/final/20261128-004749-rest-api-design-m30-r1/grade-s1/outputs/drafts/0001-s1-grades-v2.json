@@ -1,0 +1,25 @@
+{
+  "quiz": "0001",
+  "submission": "s1",
+  "items": [
+    {
+      "id": "q1",
+      "verdict": "wrong",
+      "misconception": "M1",
+      "feedback": "That is not right: you picked /post-or-put-book/42. It is tempting because it names the method, but that treats POST and PUT as interchangeable and puts an action in the path, when HTTP already carries the method. /books/42 is correct: the collection name plus the ID identifies the one book, and the method says what to do with it."
+    },
+    {
+      "id": "q2",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "Right, 4: users, 15, orders and 72 are each one non-empty segment, and IDs count as segments too."
+    },
+    {
+      "id": "q3",
+      "verdict": "wrong",
+      "misconception": null,
+      "feedback": "That is not right: you answered /orders. A plural noun for a collection is the correct style, which makes it tempting, but /orders is every order in the application and nothing in it points to user 15. The answer is /users/15/orders: nesting orders under the user shows the relationship and scopes the collection to that user."
+    }
+  ],
+  "summary": "You have path segment counting down (q2). The idea to change is that a URI is just a name for a resource and where it sits under its parent, so it carries neither an action (q1) nor a missing owner (q3). Next step: write the URI for order 72 of user 15, then say what GET, PUT and DELETE would each add to it without changing it."
+}

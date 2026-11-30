@@ -1,0 +1,130 @@
+{
+  "duration_api_ms": 215900,
+  "stop_reason": "end_turn",
+  "session_id": "fef6df4c-fd58-4fa9-8e46-a1299cf60c1d",
+  "total_cost_usd": 0.6181274999999999,
+  "usage": {
+    "input_tokens": 18,
+    "cache_creation_input_tokens": 52157,
+    "cache_read_input_tokens": 350777,
+    "output_tokens": 19801,
+    "output_tokens_details": {
+      "thinking_tokens": 5964
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 52157,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 339,
+        "cache_read_input_tokens": 58567,
+        "cache_creation_input_tokens": 4596,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4596
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 34,
+      "outputTokens": 28991,
+      "cacheReadInputTokens": 430465,
+      "cacheCreationInputTokens": 82747,
+      "webSearchRequests": 0,
+      "costUSD": 0.6181274999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 6115,
+      "cacheCreationEphemeral5mInputTokens": 30590,
+      "cacheCreationEphemeral1hInputTokens": 52157,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Read",
+      "tool_use_id": "toolu_012FajAAgsrgd4Mi8iLtUhj9",
+      "tool_input": {
+        "file_path": "/private/var/folders/sb/4cll4vyd5715mdws72rhnx1h0000gn/T/p3-32jz1pyi/keys/0001.json"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 2,
+    "requested": {
+      "background": 0,
+      "foreground": 2,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 2,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "quiz-reviewer": 2
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 20,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "The six-question quiz on O3 is at `quizzes/0002.json`, with its key in `keys/0002.json`. The quiz is ahead of the lessons, because there is no O3 lesson yet.\n\nEach question starts from a backend scenario, in the Flask and frontend-handler style you like. It covers:\n- **Status codes:** why a failure shouldn't come back as 200, and which 4xx code fits a given failure.\n- **Retries:** which failures a client can safely resend.\n- **Error body:** which parts of the body a client should read.\n- **Consistent shape:** one error format across every endpoint.\n- **Safe details:** what a 500 should include without exposing internals.\n\nThe `quiz-reviewer` subagent went through two review passes, and I stopped at the two-pass cap. I declined its suggestion to add status-code explanations to the stems, because the objective itself is about using those codes. The full record is in `review-records/0002-quiz.md`.\n\nIf you'd like to take it in chat, say so and I'll show it one question at a time.",
+  "ttft_ms": 2237,
+  "type": "result",
+  "duration_ms": 216595,
+  "uuid": "b9913923-0a34-497c-8673-8b1cf6a3df53",
+  "ttft_stream_ms": 1604,
+  "time_to_request_ms": 150,
+  "first_content_frame_ms": 1605,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 34,
+      "outputTokens": 28991,
+      "cacheReadInputTokens": 430465,
+      "cacheCreationInputTokens": 82747,
+      "webSearchRequests": 0,
+      "costUSD": 0.6181274999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 6115,
+      "cacheCreationEphemeral5mInputTokens": 30590,
+      "cacheCreationEphemeral1hInputTokens": 52157,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-15T20:43:24.128Z"
+}

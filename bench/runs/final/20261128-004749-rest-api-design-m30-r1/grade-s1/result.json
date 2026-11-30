@@ -1,0 +1,138 @@
+{
+  "duration_api_ms": 134388,
+  "stop_reason": "end_turn",
+  "session_id": "754de247-bc15-4941-bb93-ba59928c0de3",
+  "total_cost_usd": 0.5482630000000001,
+  "usage": {
+    "input_tokens": 20,
+    "cache_creation_input_tokens": 34116,
+    "cache_read_input_tokens": 329469,
+    "output_tokens": 6730,
+    "output_tokens_details": {
+      "thinking_tokens": 169
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 34116,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 491,
+        "cache_read_input_tokens": 41917,
+        "cache_creation_input_tokens": 3205,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3205
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 52,
+      "outputTokens": 18587,
+      "cacheReadInputTokens": 480775,
+      "cacheCreationInputTokens": 105215,
+      "webSearchRequests": 0,
+      "costUSD": 0.5482630000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2496,
+      "cacheCreationEphemeral5mInputTokens": 71099,
+      "cacheCreationEphemeral1hInputTokens": 34116,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [
+    {
+      "tool_name": "Read",
+      "tool_use_id": "toolu_01XWB3BRbu6UKNPXQUJdwbPv",
+      "tool_input": {
+        "file_path": "/private/var/folders/sb/4cll4vyd5715mdws72rhnx1h0000gn/T/p3-mmm7_pbh/keys/0001.json"
+      }
+    },
+    {
+      "tool_name": "Read",
+      "tool_use_id": "toolu_01UF9bYexRdN2cMNqBpL5SpY",
+      "tool_input": {
+        "file_path": "/private/var/folders/sb/4cll4vyd5715mdws72rhnx1h0000gn/T/p3-mmm7_pbh/keys/0001.json"
+      }
+    }
+  ],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 5,
+    "requested": {
+      "background": 0,
+      "foreground": 5,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 5,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "grader": 3,
+      "grade-reviewer": 2
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 20,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "Alex, I've graded quiz 0001: you got 1 of 3 right. The grades are in `grades/0001-s1.json`.\n\n- **q1 (wrong):** You picked `/post-or-put-book/42`. The method doesn't belong in the path, because HTTP already carries it. The right URI is `/books/42`. This is the same POST/PUT mix-up (M1) from your notes.\n- **q2 (correct):** 4 segments, as you said.\n- **q3 (wrong):** `/orders` is the right style for a collection, but it means every order in the app and says nothing about user 15. The answer is `/users/15/orders`.\n\n**What to work on:** a URI names a resource and where it sits under its parent. It carries no action and shouldn't leave out its owner.\n\n**Next step:** write the URI for order 72 of user 15. Then say what GET, PUT and DELETE would each add to it without changing it.\n\nThe review hit its two-pass cap with one finding still open. The reviewer wanted a \"Try first:\" hint question on all three answers' feedback, and the grader declined each time. It said its rules give no question to `wrong` or `correct` items. That's the hint-first style your `PREFERENCES.md` asks for, so I'm flagging it. The review changed q3 from partial to wrong, and `review-records/0001-s1-grade.md` has the details.\n\nI also added `learning-records/0002-quiz-0001-uri-scoping-and-actions.md` and updated `NOTES.md`.",
+  "ttft_ms": 2161,
+  "type": "result",
+  "duration_ms": 135238,
+  "uuid": "a3a3f6cd-88e3-4088-bfd8-ea20f9306bed",
+  "ttft_stream_ms": 1729,
+  "time_to_request_ms": 133,
+  "first_content_frame_ms": 1730,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 52,
+      "outputTokens": 18587,
+      "cacheReadInputTokens": 480775,
+      "cacheCreationInputTokens": 105215,
+      "webSearchRequests": 0,
+      "costUSD": 0.5482630000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2496,
+      "cacheCreationEphemeral5mInputTokens": 71099,
+      "cacheCreationEphemeral1hInputTokens": 34116,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-15T20:43:24.128Z"
+}

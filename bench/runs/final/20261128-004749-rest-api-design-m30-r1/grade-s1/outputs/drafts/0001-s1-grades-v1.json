@@ -1,0 +1,25 @@
+{
+  "quiz": "0001",
+  "submission": "s1",
+  "items": [
+    {
+      "id": "q1",
+      "verdict": "wrong",
+      "misconception": "M1",
+      "feedback": "That is not right: you picked /post-or-put-book/42. It is tempting because it names the method, but that treats POST and PUT as interchangeable and puts an action in the path, when HTTP already carries the method. /books/42 is correct: the collection name plus the ID identifies the one book, and the method says what to do with it."
+    },
+    {
+      "id": "q2",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "Right, 4: users, 15, orders and 72 are each one non-empty segment, and IDs count as segments too."
+    },
+    {
+      "id": "q3",
+      "verdict": "partial",
+      "misconception": null,
+      "feedback": "Your /orders is right as a plural, noun-based collection name, which is the correct style. But it is the collection of all orders in the application, not the orders belonging to user 15, so the user is missing from the URI. Try first: what in your URI tells the server which user's orders you want? The answer is /users/15/orders: nesting the orders under the user shows the relationship and scopes the collection to that user."
+    }
+  ],
+  "summary": "You have the basics of resource naming down: counting path segments (q2) and using plural nouns for collections (q3). The idea to fix is that an action can sit in the path (q1), where POST and PUT are treated as interchangeable. The method belongs to the request, not the URI, which should only name the resource. Next step: take /books/42 and write down which HTTP method you would use to fetch it, replace it and create a new book, then check that the URI never changes. Also work out how you would scope that collection to one author."
+}

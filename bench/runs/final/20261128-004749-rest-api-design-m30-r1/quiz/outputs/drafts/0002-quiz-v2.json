@@ -1,0 +1,73 @@
+{
+  "id": "0002",
+  "objective": "O3",
+  "title": "Consistent API errors and how clients handle them",
+  "items": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "A Flask orders API returns HTTP 200 with {\"success\": false, \"error\": \"out of stock\"} when an item is sold out. The request itself is valid; the conflict is with current stock. The frontend's shared fetch wrapper treats every 200 as a completed order, so customers see a spinner forever. What change is best for letting the client handle this failure correctly?",
+      "options": [
+        {"id": "a", "text": "Keep the 200 because the request reached the server, and check the body flag at every call site"},
+        {"id": "b", "text": "Return 409 Conflict with an error body, because the request conflicts with current stock"},
+        {"id": "c", "text": "Return 400 Bad Request with an error body, because the order could not be placed"},
+        {"id": "d", "text": "Return 503 Service Unavailable with an error body, because the stock check failed"}
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "A frontend interceptor redirects to the login page on every 401 and shows a 'you do not have permission' screen on every 403. A logged-in user with a valid token and the role 'viewer' calls DELETE /projects/8, which exists and is not secret. Which status should the API return so the user lands on the right screen?",
+      "options": [
+        {"id": "a", "text": "401, so the user logs in again with an account that can delete"},
+        {"id": "b", "text": "400, so the interceptor shows a generic message for the bad request"},
+        {"id": "c", "text": "403, so the interceptor shows the permission screen for this known user"},
+        {"id": "d", "text": "404, so the interceptor shows a missing page for the project"}
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short",
+      "objective": "O3",
+      "stem": "A mobile app receives two failures. Response A is 422 for a signup form whose email field is malformed. Response B is 503 with the header Retry-After: 30 on a GET /reports. Which response, A or B, may the app safely resend unchanged after waiting?"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "Your validation errors return {\"status\": 422, \"code\": \"validation_failed\", \"message\": \"Email looks wrong\", \"details\": [{\"field\": \"email\", \"code\": \"invalid_format\"}]}. The frontend must highlight the email input and show the text in French. What should the client's logic read to do both?",
+      "options": [
+        {"id": "a", "text": "The code values and the field in details, mapped to French strings kept in the client"},
+        {"id": "b", "text": "The message text, lowercased and trimmed, matched against the English sentences it knows"},
+        {"id": "c", "text": "The 422 status alone, showing one generic French validation message above the form"},
+        {"id": "d", "text": "The first word of the message, matched against a list of field names in the client"}
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "One shared frontend error handler must cope with three failures today: GET /users/9 gives 404 {\"error\": \"not found\"}; POST /orders gives 422 {\"errors\": [{\"field\": \"qty\", \"msg\": \"too low\"}]}; an unhandled crash gives a 500 HTML page. Which API change best lets that single handler work for every endpoint?",
+      "options": [
+        {"id": "a", "text": "Return 200 with a success flag in the body for all failures, so one parser reads every response"},
+        {"id": "b", "text": "Use a single plain-string error field in every body, and drop field-level details entirely"},
+        {"id": "c", "text": "Keep each shape as it is, and let the handler branch on the URL path of the request"},
+        {"id": "d", "text": "Return one JSON error object with status, code, message and optional details from every endpoint, 500s included"}
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "An API returns 401 both when a token has expired and when a login password is wrong, with the same body shape. The client should silently refresh the session for an expired token but show 'wrong password' for bad credentials. What should the client read to tell the two apart?",
+      "options": [
+        {"id": "a", "text": "The status code alone, since 401 already names the exact cause"},
+        {"id": "b", "text": "The message text, since each case words the failure differently"},
+        {"id": "c", "text": "The stable code in the error body, such as token_expired or bad_credentials"},
+        {"id": "d", "text": "The Retry-After header, since an expired token can be retried later"}
+      ]
+    }
+  ]
+}

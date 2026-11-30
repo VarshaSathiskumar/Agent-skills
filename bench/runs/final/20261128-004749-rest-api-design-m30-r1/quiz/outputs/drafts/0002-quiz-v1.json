@@ -1,0 +1,68 @@
+{
+  "id": "0002",
+  "objective": "O3",
+  "title": "Consistent API errors and how clients handle them",
+  "items": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "A Flask orders API returns HTTP 200 with {\"success\": false, \"error\": \"out of stock\"} when an item is sold out. The frontend's shared fetch wrapper shows an error toast and stops the checkout spinner only when the status is not 2xx, so customers see a spinner forever on sold-out items. What is the best fix?",
+      "options": [
+        {"id": "a", "text": "Keep the 200 because the request reached the server, and add a body check to every call site"},
+        {"id": "b", "text": "Return 409 Conflict with a structured error body, so the wrapper's generic non-2xx handling runs"},
+        {"id": "c", "text": "Return 500 Internal Server Error, so the wrapper's generic non-2xx handling runs"},
+        {"id": "d", "text": "Return 404 Not Found, so the wrapper's generic non-2xx handling runs"}
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "A client calls DELETE /projects/8 with a valid, unexpired token for a logged-in user whose role is 'viewer'. Project 8 exists and its existence is not secret. Which status code best tells the client what went wrong?",
+      "options": [
+        {"id": "a", "text": "401 Unauthorized, because the user is not allowed to delete"},
+        {"id": "b", "text": "400 Bad Request, because the delete request is not acceptable"},
+        {"id": "c", "text": "403 Forbidden, because the user is known but lacks permission"},
+        {"id": "d", "text": "404 Not Found, because the delete did not happen"}
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short",
+      "objective": "O3",
+      "stem": "A mobile app receives two failures. Response A is 422 for a signup form whose email field is malformed. Response B is 503 with the header Retry-After: 30 on a GET. Which response, A or B, may the app safely resend unchanged after waiting?"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "Your validation errors return {\"status\": 422, \"code\": \"validation_failed\", \"message\": \"Email looks wrong\", \"details\": [{\"field\": \"email\", \"code\": \"invalid_format\"}]}. The frontend must highlight the email input and show French text, and the English message wording will be edited next month. What should the client's logic branch on?",
+      "options": [
+        {"id": "a", "text": "The stable code values and the field name in details, mapping them to French strings"},
+        {"id": "b", "text": "The message text, by matching it against the English sentences it expects"},
+        {"id": "c", "text": "The HTTP reason phrase sent on the status line, such as Unprocessable Entity"},
+        {"id": "d", "text": "The number of entries in details, treating one entry as an email problem"}
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "numeric",
+      "objective": "O3",
+      "stem": "A client calls an API at t = 0 s and gets 429 with Retry-After: 30. It waits exactly as told and retries, then gets 429 with Retry-After: 45. It waits exactly as told and retries again, and this time succeeds. Requests take no time. At what time does the client succeed, in seconds after t = 0?",
+      "unit": "seconds"
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "POST /users with an email that already exists triggers an unhandled database unique-constraint error, so the API returns 500 with a stack trace. The client auto-retries 5xx responses three times. What is the best change to the API?",
+      "options": [
+        {"id": "a", "text": "Keep the 500, since the database raised the error, and hide the stack trace"},
+        {"id": "b", "text": "Return 200 with an error message, so the client stops retrying"},
+        {"id": "c", "text": "Return 400 containing the raw database message, so developers can debug"},
+        {"id": "d", "text": "Return 409 with a stable error code, and log the stack trace on the server"}
+      ]
+    }
+  ]
+}

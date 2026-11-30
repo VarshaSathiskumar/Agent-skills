@@ -1,0 +1,41 @@
+{
+  "id": "0002",
+  "items": [
+    {
+      "id": "q1",
+      "answer": "b",
+      "rationale": "Return 409 with an error body: the status class is what generic client handling keys off, and a sold-out item is a conflict with current state. Picking a shows M2, treating 200 as 'the request arrived'; c and d name a wrong cause (malformed request, server outage).",
+      "distractors": {"a": "M2"}
+    },
+    {
+      "id": "q2",
+      "answer": "c",
+      "rationale": "The user is authenticated but not permitted, which is 403, so the interceptor shows the permission screen. 401 means missing or invalid credentials; picking it confuses 'who are you' with 'what may you do' and would send a logged-in viewer back to login.",
+      "distractors": {}
+    },
+    {
+      "id": "q3",
+      "answer": "B",
+      "accepted": ["response b", "b", "the 503", "503", "B (503)", "the 503 response", "B, the 503", "response B (503)"],
+      "rationale": "A 503 is a temporary server-side condition, Retry-After says when to retry, and a GET is safe to repeat, so waiting and resending is fine. A 422 is a client error: the same malformed email fails again until the user fixes it."
+    },
+    {
+      "id": "q4",
+      "answer": "a",
+      "rationale": "Stable machine-readable codes and field names are the client's contract, so they map to French text and to the input to highlight. Matching message wording breaks whenever it is edited, and the status alone or a message word cannot identify the field reliably.",
+      "distractors": {}
+    },
+    {
+      "id": "q5",
+      "answer": "d",
+      "rationale": "One envelope with the same keys on every endpoint, including unhandled 500s, lets one handler parse every failure while the status still carries the class. Option a repeats M2 by hiding failures behind 200; b loses field details, and c pushes per-endpoint logic into the client.",
+      "distractors": {"a": "M2"}
+    },
+    {
+      "id": "q6",
+      "answer": "c",
+      "rationale": "The status gives the class of failure, but both cases share 401, so the client branches on the stable code in the body. Message text can be reworded, and Retry-After is about timing, not cause; picking a assumes the status alone carries every detail.",
+      "distractors": {}
+    }
+  ]
+}

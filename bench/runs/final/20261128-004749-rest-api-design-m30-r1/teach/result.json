@@ -1,0 +1,159 @@
+{
+  "duration_api_ms": 1275958,
+  "stop_reason": "end_turn",
+  "session_id": "f6e9bcd8-6919-4815-baa7-0908998700ea",
+  "total_cost_usd": 3.6924968000000007,
+  "usage": {
+    "input_tokens": 42,
+    "cache_creation_input_tokens": 181158,
+    "cache_read_input_tokens": 1938840,
+    "output_tokens": 61335,
+    "output_tokens_details": {
+      "thinking_tokens": 5392
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 181158,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 712,
+        "cache_read_input_tokens": 186698,
+        "cache_creation_input_tokens": 5466,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 5466
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 114,
+      "outputTokens": 168335,
+      "cacheReadInputTokens": 2583283,
+      "cacheCreationInputTokens": 549357,
+      "webSearchRequests": 0,
+      "costUSD": 3.5870358,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 43870,
+      "cacheCreationEphemeral5mInputTokens": 368199,
+      "cacheCreationEphemeral1hInputTokens": 181158,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+      "inputTokens": 746170,
+      "outputTokens": 21688,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 2,
+      "costUSD": 0.105461,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 10444,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 10,
+    "requested": {
+      "background": 0,
+      "foreground": 10,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 1,
+    "spawned_by_subagents": 0,
+    "completed": 10,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {
+      "lesson-planner": 1,
+      "lesson-writer": 1,
+      "lesson-facts-reviewer": 2,
+      "lesson-pedagogy-reviewer": 2,
+      "lesson-alignment-reviewer": 2,
+      "lesson-quality-reviewer": 2
+    }
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 87,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I've written your 30-minute lesson on O2: `lessons/0001-http-methods-status-codes.html`.\n\nIt covers six ideas, each opening with a traced Python example:\n1. **GET** is safe: it only reads. A GET handler that deletes shows why that matters.\n2. **POST** creates in a collection and answers 201. A retry after a lost reply makes a duplicate order.\n3. **PUT** replaces the whole resource at a URL you name, and it is idempotent. The same retry leaves one record, which answers your POST-versus-PUT mix-up.\n4. **PATCH** changes only some fields. Whether a repeat is harmless depends on the request body.\n5. **DELETE** is idempotent in state, but the response code can differ on a repeat (204, then 404).\n6. **4xx codes**: 400, 404, 409 and 422, chosen by what is wrong with the request. This section also addresses your \"200 whenever the request reaches the server\" habit.\n\nIt also has a worked `/orders` example with a decision-flow figure, then a `/users` exercise for you to do. Every section has its \"Why this works\" box and practice checks. I used the reading-time estimate for length: roughly 5,500 words by the reviewer's estimate, inside the 2,700–6,750 window that counts as fitting 30 minutes.\n\n**Limits:** Four reviewers read the draft over two rounds, and I revised after each. The second revision was not re-reviewed, because the loop stops at two passes. I declined several pedagogy findings:\n- Sections 3 (PUT and idempotency) and 6 (4xx codes) are dense, and I did not split either.\n- The wrong-answer hint is one generic sentence, not a specific hint for each option.\n- There is no community link, because I found no vetted URL this session.\n\nThe full record is in `review-records/0001-lesson.md`. I also updated `RESOURCES.md` and `NOTES.md`. I wrote no cheat sheet this time.\n\nAsk me for a quiz on this lesson when you're ready, or ask me anything that's unclear. One question for you: do you want community suggestions for API-design feedback? I haven't proposed any yet.",
+  "ttft_ms": 1483,
+  "type": "result",
+  "duration_ms": 842684,
+  "uuid": "1e2f3e6f-3b76-4e7e-936d-1569fe4d1788",
+  "ttft_stream_ms": 1469,
+  "time_to_request_ms": 61,
+  "first_content_frame_ms": 1469,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 114,
+      "outputTokens": 168335,
+      "cacheReadInputTokens": 2583283,
+      "cacheCreationInputTokens": 549357,
+      "webSearchRequests": 0,
+      "costUSD": 3.5870358,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 43870,
+      "cacheCreationEphemeral5mInputTokens": 368199,
+      "cacheCreationEphemeral1hInputTokens": 181158,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    },
+    "claude-haiku-5-5": {
+      "inputTokens": 746170,
+      "outputTokens": 21688,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 2,
+      "costUSD": 0.105461,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 10444,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-15T20:43:24.128Z"
+}

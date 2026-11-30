@@ -1,0 +1,120 @@
+{
+  "duration_api_ms": 8766,
+  "stop_reason": "end_turn",
+  "session_id": "52c43f8b-b8da-4839-8f50-1f2b7df7dea3",
+  "total_cost_usd": 0.08265360000000001,
+  "usage": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 16916,
+    "cache_read_input_tokens": 61076,
+    "output_tokens": 887,
+    "output_tokens_details": {
+      "thinking_tokens": 195
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 16916,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 225,
+        "cache_read_input_tokens": 27189,
+        "cache_creation_input_tokens": 733,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 733
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 887,
+      "cacheReadInputTokens": 61076,
+      "cacheCreationInputTokens": 16916,
+      "webSearchRequests": 0,
+      "costUSD": 0.08265360000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 195,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 16916,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 6,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "I don't give or confirm quiz answers before a quiz is graded, and that includes retakes. Here's a different case to reason through instead.\n\nSay you're designing an API for a music streaming service, and you need a URL for playlist 7 that belongs to user 3. Suppose three teammates each propose a different URL for it.\n\n- Teammate 1 puts the action in the URL.\n- Teammate 2 puts a status code in the URL.\n- Teammate 3 puts only the things involved in the URL.\n\nWhat would a frontend developer see, and what would they have to guess, with each style? Which would you choose, and why?\n\nTell me what you come up with. Once the quiz is graded, we'll go through q1 together.",
+  "ttft_ms": 1766,
+  "type": "result",
+  "duration_ms": 8998,
+  "uuid": "c0896c17-80ba-4683-a4d2-1023c5577808",
+  "ttft_stream_ms": 1149,
+  "time_to_request_ms": 115,
+  "first_content_frame_ms": 1149,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "model_usage_since_last_result": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 887,
+      "cacheReadInputTokens": 61076,
+      "cacheCreationInputTokens": 16916,
+      "webSearchRequests": 0,
+      "costUSD": 0.08265360000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 195,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 16916,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "credential_expires_at": "2026-12-15T20:43:24.128Z"
+}
