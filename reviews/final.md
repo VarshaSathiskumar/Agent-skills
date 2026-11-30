@@ -178,9 +178,17 @@ TODO
 
 ## Test topics
 
-### TODO: your first test topic's id
+### rest-api-design
 
-TODO
+Runs: bench/runs/c0-baseline/20261126-010813-rest-api-design-m30-r1 and bench/runs/final/20261128-004749-rest-api-design-m30-r1.
+
+Lesson: final's lesson is better, matching my preference on the shared topic. While c0-baseline explains GET and POST using bookstore examples, final uses small Python API handlers and step-by-step execution traces, including how retrying POST can create duplicate orders, making the concepts easier to understand and apply.
+
+Quiz: The final configuration's quiz is better because it tests practical reasoning rather than mostly recalling facts, matching my preference on the shared topic. c0-baseline's q3 asks for an RFC media type, while final's q4 requires deciding how a frontend should use structured error codes and field details to display localized validation messages.
+
+Grade: c0-baseline did better because its verdicts matched my true grades for all three items, while final incorrectly marked s1 q3 as wrong instead of partial. Both also incorrectly assigned M1 to s1 q1, but c0-baseline gave more balanced feedback by recognizing what the learner understood and explaining what was missing.
+
+Tutor: The final configuration did better overall. Both corrected misconceptions in p02 and p03, but final gave shorter, clearer explanations with practical examples. In p04, c0-baseline went beyond the learner's level by creating a detailed Redis and Lua lesson, while final explained the basics and suggested learning HTTP 429 first. Final also protected the quiz answer in p01, although its hint could still make the correct choice easier to guess.
 
 ### TODO: your second test topic's id
 
