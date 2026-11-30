@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cheat sheet: context and memory in an agent</title>
+  <style>
+    body { max-width: 40rem; margin: 0 auto; padding: 2rem 1.25rem; font-family: Georgia, serif; line-height: 1.5; color: #1f1d1a; background: #fffdf8; }
+    h1 { font-size: 1.6rem; } h2 { font-size: 1.15rem; margin-top: 1.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.5rem; border-bottom: 1px solid #e4dfd4; }
+    @media (prefers-color-scheme: dark) { body { background: #171614; color: #e9e5dc; } th, td { border-color: #36332e; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Context and memory in an agent</h1>
+  <p>From <a href="../lessons/0001-context-and-memory.html">Lesson 1</a>. Numbers there are invented; the rules are real.</p>
+  <h2>Where does it live?</h2>
+  <table>
+    <thead><tr><th>Information</th><th>Place</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td>What the model needs now</td><td>Context window</td><td>Only text in the request is visible to it</td></tr>
+      <tr><td>Earlier steps</td><td>History, re-sent each call</td><td>Cost grows each step</td></tr>
+      <tr><td>Long old tool results</td><td>Cleared or summarized</td><td>Keep goals, constraints, ids</td></tr>
+      <tr><td>Preferences, past topics</td><td>Notes (memory tool)</td><td>Survive the session; a hint, not proof</td></tr>
+      <tr><td>Long manuals</td><td>Looked up (index up front)</td><td>Show page references</td></tr>
+      <tr><td>Permissions (training)</td><td>Records system</td><td>Program checks by authenticated ID</td></tr>
+    </tbody>
+  </table>
+  <h2>Two limits</h2>
+  <ul>
+    <li><strong>Overflow:</strong> request over the window, a 400 error, loud.</li>
+    <li><strong>Context rot:</strong> answers get worse as context grows, silent.</li>
+  </ul>
+  <h2>Two ways memory ends</h2>
+  <ul>
+    <li>The step ends: the program must re-send history.</li>
+    <li>The session ends: only notes survive.</li>
+  </ul>
+</main>
+</body>
+</html>
