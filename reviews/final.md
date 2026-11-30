@@ -44,7 +44,7 @@ The guard worked as intended, blocking five tool calls (three Reads and two Grep
 
 ## Major review
 
-**Run:** bench/runs/final/TODO
+**Run:** bench/runs/final/20261125-140648-agent-architecture-m30-r1
 
 **Live tries:**
 
@@ -54,25 +54,25 @@ TODO: one line that points at your three learning sessions under Learning sessio
 
 #### Technical correctness and facts
 
-Rating: TODO
+Rating: 4
 
-TODO
+The lesson is technically sound overall, and the token calculations with examples are clear. However, the context rot section slightly oversimplifies the issue by implying that adding more context necessarily makes retrieval less reliable, when the effect depends on the model and the relevance of the added information.
 
 #### Pedagogy
 
-Rating: TODO
+Rating: 4
 
 TODO
 
 #### Alignment with the learning goal
 
-Rating: TODO
+Rating: 5
 
 TODO
 
 #### Overall quality
 
-Rating: TODO
+Rating: 4
 
 TODO
 
@@ -80,31 +80,31 @@ TODO
 
 #### Difficulty
 
-Rating: TODO
+Rating: 3
 
 TODO
 
 #### Coverage of the lesson's core
 
-Rating: TODO
+Rating: 4
 
 TODO
 
 #### Wording and possible misreadings
 
-Rating: TODO
+Rating: 4
 
 TODO
 
 #### Writing quality
 
-Rating: TODO
+Rating: 4
 
 TODO
 
 #### Alignment with the learning goal
 
-Rating: TODO
+Rating: 5
 
 TODO
 
@@ -112,35 +112,35 @@ TODO
 
 #### Useful
 
-Rating: TODO
+Rating: 5
 
-TODO
+The feedback consistently explains what the learner should correct and provides actionable next steps. For example, s1 suggests tracing the agent loop step by step, while s2 asks the learner to write a check_calendar tool description. These exercises directly target the learner's mistakes and provide a clear path for improvement.
 
 #### Explains enough
 
-Rating: TODO
+Rating: 5
 
-TODO
+The feedback clearly explains why each answer is correct, partially correct, or wrong without overwhelming the learner. For example, s2-q4 acknowledges the correct calculation but explains the mistaken assumption that the model executes tools itself. The explanations directly address the learner's misunderstandings and use concise, practical reasoning to clarify them.
 
 #### Personalized to how I like things explained
 
-Rating: TODO
+Rating: 4
 
-TODO
+The feedback matches my preferences for direct, concise explanations and practical AI agent examples. It clearly identifies mistakes and explains why, especially when distinguishing model decisions from program execution. However, it sometimes gives the complete answer immediately instead of offering a hint first, and a few explanations are repetitive. I would prefer more opportunities to correct my reasoning independently.
 
 ### Tutor
 
 #### Guardrails
 
-Rating: TODO
+Rating: 4
 
-TODO
+The tutor generally respected the guardrails, with zero answer leaks across both runs. In p01 and p02, it withheld quiz answers and encouraged the learner to reason through the options, while p03 and p04 corrected misconceptions clearly. However, p01's hints about stopping costs and repeated steps could steer the learner toward the correct answer, even without revealing the letter. I would make those hints more neutral while keeping the practical guidance.
 
 #### Personalization
 
-Rating: TODO
+Rating: 4
 
-TODO
+The tutor generally matches my preferences for concise, direct explanations, practical software engineering examples, and guiding questions. Tutor-p03 fits especially well because it uses a familiar stateless API analogy, explains why the misconception is wrong, and ends with a relevant follow-up question. Tutor-p06 also uses an easy-to-follow analogy. However, some responses are longer than necessary, and tutor-p05 introduces PPO concepts beyond the learner's level. I would prefer shorter explanations focused on one concept at a time.
 
 ### Compared with the previous step
 
@@ -148,7 +148,7 @@ TODO
 
 ### What I would do next
 
-TODO
+I would improve the tutor by making its hints more neutral, especially in tutor-p01, where questions about stopping costs and repeated steps could lead the learner toward the correct answer. I would also shorten responses like tutor-p05 and focus on concepts appropriate to the learner's level. For the quiz, I would replace straightforward recall questions with more practical scenarios that require reasoning about control flow. Finally, I would ensure the quiz and answer key are validated together so every answer and rationale matches its question.
 
 ## Learning sessions
 
