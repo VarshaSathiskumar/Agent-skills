@@ -1,0 +1,160 @@
+{
+  "session": "20261130-033218-quiz",
+  "job": "quiz",
+  "topic": "agent-architecture",
+  "configs": [
+    "c0-baseline",
+    "final"
+  ],
+  "created_at": "2026-11-30T03:32:18Z",
+  "minutes": 30,
+  "quick": false,
+  "teach_only": false,
+  "pairs": [
+    {
+      "pair_id": "001",
+      "run_pair": [
+        "20261115-213607-agent-architecture-m30-r1",
+        "20261125-025211-agent-architecture-m30-r1"
+      ],
+      "item": "quiz"
+    },
+    {
+      "pair_id": "002",
+      "run_pair": [
+        "20261115-214258-agent-architecture-m30-r2",
+        "20261125-140648-agent-architecture-m30-r1"
+      ],
+      "item": "quiz"
+    }
+  ],
+  "picks": [
+    {
+      "pair_id": "001",
+      "choice": "right",
+      "reason": "The right quiz fits me better because it uses realistic makerspace scenarios, code tracing, and cost calculations that test practical understanding.",
+      "could_tell": false,
+      "picked_at": "2026-11-30T03:37:04Z"
+    },
+    {
+      "pair_id": "002",
+      "choice": "left",
+      "reason": "The left quiz fits me better because it uses actual Python code, execution tracing, and realistic system design scenarios to test my understanding of workflows and agents.",
+      "could_tell": false,
+      "picked_at": "2026-11-30T03:39:01Z"
+    }
+  ],
+  "complete": true,
+  "revealed": {
+    "revealed_at": "2026-12-01T03:39:07Z",
+    "wins": {
+      "c0-baseline": 0,
+      "final": 2
+    },
+    "ties": 0,
+    "non_tie": 2,
+    "p_value": 0.5,
+    "could_tell": {
+      "yes": 0,
+      "pairs": 2,
+      "share": 0.0
+    },
+    "reasons": {
+      "c0-baseline": [],
+      "final": [
+        {
+          "pair_id": "001",
+          "item": "quiz",
+          "reason": "The right quiz fits me better because it uses realistic makerspace scenarios, code tracing, and cost calculations that test practical understanding."
+        },
+        {
+          "pair_id": "002",
+          "item": "quiz",
+          "reason": "The left quiz fits me better because it uses actual Python code, execution tracing, and realistic system design scenarios to test my understanding of workflows and agents."
+        }
+      ],
+      "tie": []
+    },
+    "no_reason": 0,
+    "objective": {
+      "c0-baseline": {
+        "quiz_key_agreement": [
+          1.0,
+          1.0
+        ],
+        "quiz_ambiguous": [
+          0,
+          0
+        ],
+        "quiz_wrong_key": [
+          0,
+          0
+        ]
+      },
+      "final": {
+        "quiz_key_agreement": [
+          1.0,
+          1.0
+        ],
+        "quiz_ambiguous": [
+          0,
+          0
+        ],
+        "quiz_wrong_key": [
+          0,
+          0
+        ]
+      }
+    },
+    "cost": {
+      "c0-baseline": {
+        "runs": 2,
+        "scenarios": 2,
+        "tokens": [
+          138984,
+          134727
+        ],
+        "output": [
+          5986,
+          5194
+        ],
+        "minutes": [
+          0.74,
+          0.66
+        ],
+        "subagents": [
+          0,
+          0
+        ],
+        "cost": [
+          0.194485,
+          0.177876
+        ]
+      },
+      "final": {
+        "runs": 2,
+        "scenarios": 2,
+        "tokens": [
+          681185,
+          675825
+        ],
+        "output": [
+          32434,
+          30934
+        ],
+        "minutes": [
+          4.19,
+          3.9
+        ],
+        "subagents": [
+          2,
+          2
+        ],
+        "cost": [
+          0.668188,
+          0.647868
+        ]
+      }
+    }
+  }
+}

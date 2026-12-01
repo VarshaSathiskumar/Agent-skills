@@ -1,0 +1,168 @@
+{
+  "session": "20261201-032049-teach",
+  "job": "teach",
+  "topic": "agent-architecture",
+  "configs": [
+    "c1-skills",
+    "final"
+  ],
+  "created_at": "2026-12-01T03:20:49Z",
+  "minutes": 60,
+  "quick": false,
+  "teach_only": true,
+  "pairs": [
+    {
+      "pair_id": "001",
+      "run_pair": [
+        "20261117-054825-agent-architecture-m60-r1",
+        "20261130-024205-agent-architecture-m60-r1"
+      ],
+      "item": "teach"
+    },
+    {
+      "pair_id": "002",
+      "run_pair": [
+        "20261117-055104-agent-architecture-m60-r2",
+        "20261130-033404-agent-architecture-m60-r1"
+      ],
+      "item": "teach"
+    }
+  ],
+  "picks": [
+    {
+      "pair_id": "001",
+      "choice": "right",
+      "reason": "The right lesson fits me better because it uses detailed token calculations, small Python examples, and step-by-step scenarios while clearly explaining why saved notes cannot replace official training verification.",
+      "could_tell": true,
+      "picked_at": "2026-12-01T03:35:51Z"
+    },
+    {
+      "pair_id": "002",
+      "choice": "left",
+      "reason": "he left lesson fits me better because it explains concepts step by step with concrete Python examples, token calculations, and practical scenarios while clearly distinguishing saved memory from verified training permissions.",
+      "could_tell": true,
+      "picked_at": "2026-12-01T03:38:40Z"
+    }
+  ],
+  "complete": true,
+  "revealed": {
+    "revealed_at": "2026-12-01T03:39:07Z",
+    "wins": {
+      "c1-skills": 0,
+      "final": 2
+    },
+    "ties": 0,
+    "non_tie": 2,
+    "p_value": 0.5,
+    "could_tell": {
+      "yes": 2,
+      "pairs": 2,
+      "share": 1.0
+    },
+    "reasons": {
+      "c1-skills": [],
+      "final": [
+        {
+          "pair_id": "001",
+          "item": "teach",
+          "reason": "The right lesson fits me better because it uses detailed token calculations, small Python examples, and step-by-step scenarios while clearly explaining why saved notes cannot replace official training verification."
+        },
+        {
+          "pair_id": "002",
+          "item": "teach",
+          "reason": "he left lesson fits me better because it explains concepts step by step with concrete Python examples, token calculations, and practical scenarios while clearly distinguishing saved memory from verified training permissions."
+        }
+      ],
+      "tie": []
+    },
+    "no_reason": 0,
+    "objective": {
+      "c1-skills": {
+        "teach_facts_correct": [
+          1.0,
+          1.0
+        ],
+        "teach_misconceptions": [
+          0,
+          0
+        ],
+        "teach_length_ratio": [
+          0.431,
+          0.504
+        ],
+        "teach_dead_links": [
+          0,
+          0
+        ]
+      },
+      "final": {
+        "teach_facts_correct": [
+          1.0,
+          1.0
+        ],
+        "teach_misconceptions": [
+          0,
+          0
+        ],
+        "teach_length_ratio": [
+          0.762,
+          0.803
+        ],
+        "teach_dead_links": [
+          0,
+          0
+        ]
+      }
+    },
+    "cost": {
+      "c1-skills": {
+        "runs": 2,
+        "scenarios": 2,
+        "tokens": [
+          394957,
+          529331
+        ],
+        "output": [
+          25229,
+          34266
+        ],
+        "minutes": [
+          2.56,
+          3.56
+        ],
+        "subagents": [
+          0,
+          0
+        ],
+        "cost": [
+          0.527842,
+          0.6643
+        ]
+      },
+      "final": {
+        "runs": 2,
+        "scenarios": 2,
+        "tokens": [
+          4071059,
+          5698332
+        ],
+        "output": [
+          213607,
+          204148
+        ],
+        "minutes": [
+          16.86,
+          16.22
+        ],
+        "subagents": [
+          10,
+          10
+        ],
+        "cost": [
+          4.427467,
+          4.677672
+        ]
+      }
+    }
+  }
+}
