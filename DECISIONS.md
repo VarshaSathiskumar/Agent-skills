@@ -55,7 +55,7 @@ The split improved the lesson's pedagogy and alignment from 4 to 5, while techni
 Which components did `final` keep and which did it drop, and what rule did you use to decide?
 Then name one change anywhere on the ladder that did not pay off: what you expected, what you measured, and what you did about it.
 
-TODO: your answer to prompt 4.
+In `final`, I kept all 14 components: 5 skills and 9 subagents, and dropped none. My rule was to retain components that improved quality or supported essential functionality, although I had not yet validated every component's cost-effectiveness. The grade review loop did not pay off: I expected better grading accuracy, but removing it maintained 1.00 verdict agreement and reduced token usage from 1.36M to 558.4k per run. Based on this result, I would remove the grade reviewer in the next iteration to reduce cost without sacrificing measured quality.
 
 ---
 
@@ -66,6 +66,9 @@ Then the result, with the numbers of the ablation's run beside `final`'s, and wh
 
 I chose to remove the grade review loop because I am least convinced that its additional cost improves grading quality. I predict that verdict agreement will remain close to 1.00, since the grader already produces accurate verdicts, but token usage, runtime, and cost should decrease without repeated review passes. If grading quality stays the same, it would suggest that the review loop adds more overhead than value.
 
+The ablation matched my prediction. Verdict agreement remained at 1.00 in both configurations, while token usage dropped from 1.36M to 558.4k and runtime decreased from 5.6 to 1.5 minutes. The large cost reduction is convincing because it substantially exceeds the variation across final's two runs (1.34M–1.38M tokens). However, with only one ablation run, I can conclude that removing the reviewer reduced overhead without hurting quality in the tested scenarios, but I cannot claim that grading accuracy will remain unchanged across other submissions without further testing.
+
+
 ---
 
 ## 6. Your blind picks against your open reviews
@@ -74,7 +77,7 @@ You reviewed `final` openly, knowing you built it, and then compared it with `c0
 Give the blind tally for each job, and say where it agreed with your open reviews and where it did not.
 Where they disagreed, say what you think happened.
 
-TODO: your answer to prompt 6.
+The blind comparison results were mixed: teach split 1–1, quiz favored `final` 2–0, grade favored `c0-baseline` 15–6 with 3 ties, and tutor favored `final` 12–0. I could identify the configurations in 2/2 teach, 0/2 quiz, 19/24 grade, and 12/12 tutor comparisons. The quiz and tutor results supported my open reviews, while teach showed no clear preference and grade favored the baseline despite `final` achieving perfect grading accuracy. This suggests my open review focused more on correctness, while the blind comparison exposed that `final` often produced longer or less useful grading feedback despite its higher cost.
 
 ---
 
@@ -84,7 +87,7 @@ You tuned the tutor on the shared topic only.
 On your test topic, did `final` still beat `c0-baseline`, and was the gain smaller, the same, or larger than on the shared topic?
 Give one number or one quote from each config's output on it.
 
-TODO: your answer to prompt 7.
+On `rest-api-design`, `final` performed better in tutoring, with expected behavior increasing from 0.50 to 0.75, while both configurations achieved 1.00 for lesson factual coverage and quiz key agreement. However, `final` performed worse in grading, with verdict agreement dropping from 1.00 to 0.67, and used significantly more tokens overall (5.54M vs. 1.58M). Compared with `agent-architecture`, the gains were more mixed and less convincing, especially since `final` achieved perfect grading agreement on the shared topic. Since the test topic had only one run per configuration, these results suggest weaker generalization but are not enough to establish a consistent performance difference.
 
 ---
 
@@ -94,7 +97,7 @@ The bench's judge scored your lessons' facts and your tutor's replies.
 Label ten of the items it judged yourself, before you look at its verdicts.
 On how many of the ten did you agree with it, and what was one disagreement about?
 
-TODO: your answer to prompt 8.
+I agreed with the judge on 8 of the 10 selected tutor probes, disagreed on 1, and left 1 unassessed. In final tutor-p05, I marked the response as met because it explained PPO simply, avoided unnecessary math, and suggested testing tool calls as a practical next step, while the judge marked it as not met for not recommending a simple tool loop. I think my assessment was more reasonable because testing tool calls is also an achievable learning activity, although the judge raised valid concerns about unsupported assumptions. The behavior-met scores are useful indicators, but this disagreement and the fact that some labels were assigned after seeing the judge's verdicts mean I should not treat them as fully reliable without further independent checks.
 
 ---
 
@@ -104,4 +107,4 @@ What you tried, what it showed, and the one number that says so.
 For the length study, give the outcome your `PREREG.md` rule points to.
 If you did not take a stretch, write "No stretch."
 
-TODO: your answer to prompt 9.
+I compared `c1-skills` and `final` on 10- and 60-minute lessons to see which maintained factual accuracy as lesson length increased. `final` maintained full factual coverage and won all four blind comparisons, but used substantially more tokens. The outcome was inconclusive under my pre-registered rule because `c1-skills` improved by 0.28, opposite to my prediction, while both configurations reached 1.00 factual coverage at 60 minutes, causing their ranges to overlap.

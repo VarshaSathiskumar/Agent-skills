@@ -120,7 +120,15 @@ Which row of the table in section 4 is it?
 Did the lessons meet their lengths, and what did the cost per minute of lesson do?
 What would you do next, and what would you want a reader to take from this?
 
-TODO: your outcome.
+## 5. Outcome
+
+At 10 minutes, factual coverage was 0.72 (0.67–0.83) for `c1-skills` and 1.00 for `final`. At 60 minutes, both achieved 1.00. `final` won 2/2 non-tie blind comparisons at each length.
+
+From 10 to 60 minutes, factual coverage improved by 0.28 for `c1-skills` and remained unchanged for `final`. This exceeded Δ = 0.17 in the opposite direction from my prediction, but the 60-minute ranges overlapped. Therefore, the result falls under the inconclusive row of my pre-registered rule.
+
+At 10 minutes, length ratios were 0.91 for `c1-skills` and 1.17 for `final`, both within the accepted range. At 60 minutes, they were 0.49 and 0.78, meaning `c1-skills` fell short. Token cost per estimated reading minute decreased from approximately 42k to 16k for `c1-skills` and from 204k to 104k for `final`.
+
+Next, I would reduce `final`'s review overhead while preserving its factual coverage and lesson quality. The results favor `final` in blind preferences and length adherence, but do not establish that it handles longer lessons better in factual accuracy. The missing 30-minute teach-only comparison and fewer runs than planned limit the conclusions.
 
 ---
 
