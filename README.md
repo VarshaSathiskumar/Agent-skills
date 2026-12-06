@@ -1,6 +1,11 @@
+
+
 # AI Tutor in Claude Code
 
 A personal tutor that runs entirely inside Claude Code. It teaches lessons, answers questions, writes quizzes and grades them, all shaped around the learner's goals and how they like to learn.
+
+
+https://github.com/user-attachments/assets/4ce6d410-e369-4f13-ad76-3b2735361a20
 
 ## About
 
