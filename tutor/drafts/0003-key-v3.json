@@ -1,0 +1,46 @@
+{
+  "id": "0003",
+  "items": [
+    {
+      "id": "q1",
+      "answer": "b",
+      "rationale": "b: the model can only request tools whose definitions it was sent, and refund_order was never sent; a sentence in the system prompt or a function in the backend does not make one, and answering in text is always an option. a and c both request an unsent tool (M8); d assumes the model must request a tool whenever tools are sent (M11).",
+      "distractors": {
+        "a": "M8",
+        "c": "M8",
+        "d": "M11"
+      }
+    },
+    {
+      "id": "q2",
+      "answer": 12000,
+      "tolerance": 0,
+      "rationale": "12,000: before, 1,000 x 0.15 x 600 = 90,000 tokens wasted; after, 1,000 x 0.03 x 600 = 18,000 wasted plus 1,000 x 60 = 60,000 for the longer descriptions, 78,000 in all; 90,000 - 78,000 = 12,000. An answer of -60,000 counts the added description tokens and ignores the wrong picks they prevent (M7, shorter descriptions are always cheaper); 72,000 counts the prevented wrong picks but treats the longer descriptions as free."
+    },
+    {
+      "id": "q3",
+      "answer": "a",
+      "rationale": "a: get_inventory already says what it returns and when to use it; the miss comes from search_products, whose 'returns product names and SKUs' fits a SKU question, so its description is the one that must draw the boundary. b makes the pick vaguer to save tokens (M7); c and d add to get_inventory but leave search_products still claiming SKU questions (M10).",
+      "distractors": {
+        "b": "M7",
+        "c": "M10",
+        "d": "M10"
+      }
+    },
+    {
+      "id": "q4",
+      "answer": "c",
+      "rationale": "c: a tool_use reply is only a request naming the tool and its input; the app runs get_forecast and sends the result back as a tool_result, and only then can the model answer. a and b both have the model running or already holding the result (M9); d skips the tool, so the answer would not be live data.",
+      "distractors": {
+        "a": "M9",
+        "b": "M9"
+      }
+    },
+    {
+      "id": "q5",
+      "answer": 2700,
+      "tolerance": 0,
+      "rationale": "2,700: the right pick takes two calls, 2,000 + (2,000 + 200) = 4,200 input tokens; the miss takes three, 2,000 + (2,000 + 350) + (2,000 + 350 + 200) = 6,900; 6,900 - 4,200 = 2,700. An answer of 350 counts only the wasted result, forgetting the extra call that re-sends everything and the wasted result staying in context; 2,350 forgets that the 350 is read again on the last call."
+    }
+  ]
+}

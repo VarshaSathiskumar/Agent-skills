@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="p3-minutes" content="15">
+  <meta name="p3-objective" content="O4">
+  <title>Choosing HTTP methods and status codes for a REST API</title>
+  <style>
+    :root {
+      --bg: #fffdf8;
+      --text: #1f1d1a;
+      --muted: #6b665e;
+      --rule: #e4dfd4;
+      --accent: #9a4517;
+      --accent-soft: #f7ede4;
+      --warn: #8c2f39;
+      --warn-soft: #f9eaec;
+      --ok: #2f6b3a;
+      --ok-soft: #e7f2e9;
+      --code-bg: #f3efe6;
+      --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171614;
+        --text: #e9e5dc;
+        --muted: #a49e93;
+        --rule: #36332e;
+        --accent: #eaa77a;
+        --accent-soft: #2c231d;
+        --warn: #f0a3ac;
+        --warn-soft: #2f1f22;
+        --ok: #9fd3a8;
+        --ok-soft: #1c2a1f;
+        --code-bg: #23211e;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 19px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--serif); line-height: 1.6; }
+    main { max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    p, li { hyphens: auto; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+    h1, h2, h3 { line-height: 1.25; font-weight: 600; }
+    h1 { font-size: 2.1rem; margin: 0.25rem 0 1rem; }
+    h2 { font-size: 1.45rem; margin: 3rem 0 0.75rem; }
+    h3 { font-size: 1.1rem; margin: 2rem 0 0.5rem; }
+    .kicker, .label, .meta, .section-time, figcaption, summary, th, nav.toc, footer.closing {
+      font-family: var(--sans);
+    }
+    .kicker { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .lead { font-size: 1.15rem; }
+    .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.85rem; color: var(--muted);
+            border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 0.5rem 0; margin: 1.5rem 0; }
+    nav.toc { font-size: 0.9rem; margin: 1.5rem 0 2rem; }
+    nav.toc ol { padding-left: 1.2rem; margin: 0.4rem 0 0; }
+    .section-time { font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.4rem; white-space: nowrap; }
+    dfn { font-style: normal; font-weight: 600; }
+    aside.note { font-size: 0.9rem; color: var(--muted); border-left: 2px solid var(--rule); padding-left: 1rem; margin: 1.25rem 0; }
+    .box { border-radius: 6px; padding: 1rem 1.25rem; margin: 1.75rem 0; }
+    .box > :first-child { margin-top: 0; }
+    .box > :last-child { margin-bottom: 0; }
+    .label { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .mission { background: var(--accent-soft); }
+    .mission .label { color: var(--accent); }
+    .misconception { background: var(--warn-soft); border-left: 4px solid var(--warn); }
+    .misconception .label { color: var(--warn); }
+    .worked { border: 1px solid var(--rule); }
+    .why { border-left: 4px solid var(--accent); background: var(--accent-soft); }
+    .why .label { color: var(--accent); }
+    .worked ol { padding-left: 1.3rem; }
+    .summary { border: 1px solid var(--rule); }
+    figure { margin: 2rem 0; }
+    figure svg { display: block; width: 100%; height: auto; }
+    figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 1.5rem 0; }
+    th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--rule); }
+    th { font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+    code, pre { font-family: var(--mono); font-size: 0.85em; background: var(--code-bg); border-radius: 4px; }
+    code { padding: 0.1em 0.3em; }
+    pre { padding: 1rem; overflow-x: auto; line-height: 1.45; }
+    pre code { padding: 0; background: none; font-size: 1em; }
+    .check { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.25rem; margin: 1.75rem 0; }
+    .check .label { color: var(--accent); }
+    .check p { margin: 0.25rem 0; }
+    .choices { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.5rem; }
+    .choices button { width: 100%; text-align: left; font: inherit; font-size: 0.95rem; color: inherit; background: transparent;
+                      border: 1px solid var(--rule); border-radius: 6px; padding: 0.55rem 0.8rem; cursor: pointer; }
+    .choices button:hover { border-color: var(--accent); }
+    .choices button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .choices button.right { border-color: var(--ok); background: var(--ok-soft); }
+    .choices button.wrong { border-color: var(--warn); background: var(--warn-soft); }
+    .feedback { font-size: 0.95rem; margin: 0.6rem 0 0; }
+    .feedback:empty { margin: 0; }
+    details { margin-top: 0.75rem; }
+    summary { font-size: 0.85rem; color: var(--accent); cursor: pointer; }
+    details > :not(summary) { margin: 0.5rem 0 0; }
+    .go-further li { margin-bottom: 0.6rem; }
+    footer.closing { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 0.9rem; color: var(--muted); }
+    @media (max-width: 32rem) {
+      html { font-size: 17px; }
+      h1 { font-size: 1.75rem; }
+      main { padding-top: 2rem; }
+    }
+    @media print {
+      :root { --bg: #fff; --text: #000; --muted: #444; --rule: #ccc; --accent: #000; --accent-soft: #f2f2f2;
+              --warn: #000; --warn-soft: #f2f2f2; --ok: #000; --ok-soft: #fff; --code-bg: #f2f2f2; }
+      html { font-size: 11.5pt; }
+      main { max-width: none; padding: 0; }
+      nav.toc { display: none; }
+      a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; word-break: break-all; }
+      .box, .check, figure, table, pre { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<main>
+
+  <header>
+    <div class="kicker">Lesson 0004 &middot; 15 minutes</div>
+    <h1>Choosing HTTP methods and status codes for a REST API</h1>
+    <p class="lead">By the end of this lesson you can pick the HTTP method and the status code for each of the four calls a small task API needs (read, create, replace, delete), so that an agent calling it as a tool can tell from the code alone whether to retry, fix its arguments, or stop.</p>
+    <div class="meta">
+      <span>Objective O4: choose HTTP methods and status codes for a REST API</span>
+      <span>About 15 minutes</span>
+      <span>Builds on <a href="0002-how-an-agent-decides-it-is-done.html">lesson 0002</a> and <a href="0003-how-an-agent-chooses-a-tool.html">lesson 0003</a></span>
+    </div>
+    <div class="box mission">
+      <span class="label">Why this matters for you</span>
+      <p>Your agent's tool code sees the status code before any text, and decides in code or passes the model a short result. A well-chosen code lets the next move be made without an extra model turn; a wrong one makes it read an error body, guess and retry, which costs turns and tokens, and a wrong method can make that retry unsafe. This is design reasoning, not a rule from the standard.</p>
+    </div>
+    <p>You have not named a project yet, so this lesson uses a stand-in: a small task API at <code>/tasks</code>, with one task at <code>/tasks/42</code>. One question per decision: what does the call do to the server's state (the method), what does the caller need back (the success code), and what must the caller change (the error code)?</p>
+  </header>
+
+  <nav class="toc" aria-label="In this lesson">
+    <strong>In this lesson</strong>
+    <ol>
+      <li><a href="#warm-up">Warm-up</a></li>
+      <li><a href="#s1">Reading versus changing</a></li>
+      <li><a href="#s2">What happens when the call is repeated</a></li>
+      <li><a href="#s3">Telling the caller it worked</a></li>
+      <li><a href="#s4">Telling the caller what to fix</a></li>
+      <li><a href="#practice">Worked example and practice</a></li>
+      <li><a href="#summary">Summary</a></li>
+      <li><a href="#further">Go further</a></li>
+    </ol>
+  </nav>
+
+  <section id="warm-up">
+    <h2>Warm-up <span class="section-time">1 min</span></h2>
+    <div class="check">
+      <span class="label">Recall</span>
+      <p>In <a href="0003-how-an-agent-chooses-a-tool.html">lesson 0003</a>: when the model asks for a tool such as <code>get_task</code>, who actually sends the request to the API?</p>
+      <details>
+        <summary>Check your answer</summary>
+        <p>The app, not the model. So the HTTP request the tool sends, its method included, is your design choice, made in the tool's code. That choice is what this lesson is about.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="s1">
+    <h2>Reading versus changing <span class="section-time">2 min</span></h2>
+    <p>The agent's tool wrapper builds two calls for the task API.</p>
+    <p><strong>Call A, "show task 42":</strong> <code>GET /tasks/42</code>. The server looks up 42 and returns it. The task list is identical before and after: 7 tasks.</p>
+    <p><strong>Call B, "add a task titled email Priya":</strong> <code>POST /tasks</code> with a JSON body. The server runs the body through its create logic and stores a new task. The count goes from 7 to 8.</p>
+    <p>Now a bad design. Someone builds <code>GET /tasks/42/delete</code> for convenience. The wrapper fetches it "just to look", and task 42 is gone. The method promised a read, and the server did a write.</p>
+    <p>Call A's kind of method has a name: a <dfn>safe method</dfn> is one that promises to only read, so the server's state is the same afterwards. GET is safe and "should only retrieve data" (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods">MDN, HTTP request methods</a>; <a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110, section 9.2.1</a>). POST, Call B, submits data to the server, "often causing a change in state or side effects on the server", so it is not safe (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods">MDN, HTTP request methods</a>).</p>
+
+    <div class="box why">
+      <span class="label">Why this works</span>
+      <p>Callers such as agents, retry logic and link checkers send GET freely, because the method promises nothing will change. A GET that writes breaks that promise, so it is the API's bug, not the caller's.</p>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>The agent needs "list all overdue tasks owned by Sam". Which call is right?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="true" data-why="It only reads, so a safe method is the honest promise. The filters go in the query string, the ?owner=sam part of the URL.">GET <code>/tasks?owner=sam&amp;overdue=true</code></button></li>
+        <li><button type="button" data-correct="false" data-why="It would work, but POST tells every caller it may change state. This call changes nothing, so POST makes the wrong promise.">POST <code>/tasks/search</code> with the filters</button></li>
+        <li><button type="button" data-correct="false" data-why="Same problem as the other POST: the body holds a filter, not new data, yet the method claims a write.">POST <code>/tasks/overdue</code> with owner=sam</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p>The GET: it only reads. Both POSTs would work but claim a change that never happens.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="s2">
+    <h2>What happens when the call is repeated <span class="section-time">3 min</span></h2>
+    <p>The agent sends a write and the network times out. It cannot tell whether the server saw it, so it sends the same call again. Track the task count (7) and task 42 (status "open") after each send.</p>
+    <ol>
+      <li><code>POST /tasks</code> with <code>{"title":"email Priya"}</code>, timeout, send again. The count goes 7, 8, 9: two copies of the task.</li>
+      <li><code>PUT /tasks/42</code> with the full body <code>{"title":"email Priya","status":"done"}</code>, timeout, send again. Task 42 is "done" after one send and after two. The count stays 7.</li>
+      <li><code>DELETE /tasks/42</code>, sent twice. The first reply says "done, nothing to send" (204) and the count goes 7 to 6. The second says "nothing there" (404) and the count stays 6. Both codes are taught in the next two sections.</li>
+    </ol>
+    <p>Look at trace 3. The second reply differs, but the state does not: task 42 is gone after one send and after two.</p>
+
+    <figure>
+      <svg viewBox="0 0 640 230" role="img" aria-labelledby="fig1-title">
+        <title id="fig1-title">The server's state after each send of the same request, for POST, PUT and DELETE</title>
+        <g fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="235" y="50" width="125" height="44" rx="6"/>
+          <rect x="365" y="50" width="125" height="44" rx="6"/>
+          <rect x="495" y="50" width="125" height="44" rx="6" style="stroke: var(--warn)"/>
+          <rect x="235" y="110" width="125" height="44" rx="6"/>
+          <rect x="365" y="110" width="125" height="44" rx="6"/>
+          <rect x="495" y="110" width="125" height="44" rx="6" style="stroke: var(--ok)"/>
+          <rect x="235" y="170" width="125" height="44" rx="6"/>
+          <rect x="365" y="170" width="125" height="44" rx="6"/>
+          <rect x="495" y="170" width="125" height="44" rx="6" style="stroke: var(--ok)"/>
+        </g>
+        <g fill="currentColor" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+          <text x="297" y="30" style="fill: var(--muted)">Before</text>
+          <text x="427" y="30" style="fill: var(--muted)">After send 1</text>
+          <text x="557" y="30" style="fill: var(--muted)">After send 2</text>
+          <text x="297" y="78">7 tasks</text>
+          <text x="427" y="78">8 tasks</text>
+          <text x="557" y="78" style="fill: var(--warn)">9 tasks</text>
+          <text x="297" y="138">42 open</text>
+          <text x="427" y="138">42 done</text>
+          <text x="557" y="138" style="fill: var(--ok)">42 done</text>
+          <text x="297" y="198">7 tasks</text>
+          <text x="427" y="198">6 · 204</text>
+          <text x="557" y="198" style="fill: var(--ok)">6 · 404</text>
+        </g>
+        <g fill="currentColor" font-family="system-ui, sans-serif" font-size="18" font-weight="600">
+          <text x="10" y="78">POST /tasks</text>
+          <text x="10" y="138">PUT /tasks/42</text>
+          <text x="10" y="198">DELETE /tasks/42</text>
+        </g>
+      </svg>
+      <figcaption>Figure 1. Rows 1 and 3 show the task count; row 2 shows task 42's status. Red marks an end state that changed on the repeat, green one that stayed the same: only POST ends somewhere new.</figcaption>
+    </figure>
+
+    <p>That repeat-safety has a name: a method is <dfn>idempotent</dfn> if sending the same request several times has the same effect on the server as sending it once. PUT and DELETE are idempotent, and so is GET; POST is not (<a href="https://developer.mozilla.org/en-US/docs/Glossary/Idempotent">MDN, Idempotent</a>; <a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110, section 9.2.2</a>).</p>
+
+    <div class="box why">
+      <span class="label">Why this works</span>
+      <p>PUT and DELETE set the state to a fixed target: "task 42 is this" or "task 42 is gone". Sending them again lands on the same target. POST says "add one more", so each send adds again.</p>
+    </div>
+    <aside class="note">PATCH changes only some fields and, unlike PUT, is not guaranteed to be idempotent (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods">MDN, HTTP request methods</a>). This lesson sends PUT with the whole task, because PUT replaces: <code>{"status":"done"}</code> alone would wipe the title. PATCH is a later lesson.</aside>
+
+    <div class="box misconception">
+      <span class="label">A common mix-up</span>
+      <p>"DELETE is not idempotent, because the second call returns 404." The standard says the response to a repeat "might differ" (<a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110, section 9.2.2</a>); the state does not: trace 3 ended with 6 tasks after one send and after two. So a 404 on the retry of a DELETE you already sent for that same id means the task is gone, and the agent reports "task 42 no longer exists", not "I deleted it". A 404 on a first send could just be a wrong id. Note too that idempotent is not safe: DELETE still removes task 42 the first time.</p>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>The agent's <code>create_ticket</code> tool sends <code>POST /tickets</code> and times out. It cannot see whether the ticket was made. What should it do?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="POST is not idempotent. If the first send arrived, the resend makes a second ticket.">Resend at once, since the server keeps one copy</button></li>
+        <li><button type="button" data-correct="true" data-why="POST makes no repeat promise, so look first with a safe GET, and resend only if the ticket is not there.">Check with a GET first, then resend if missing</button></li>
+        <li><button type="button" data-correct="false" data-why="That fits PUT or DELETE, which set a fixed target. POST adds one more on every send.">Resend at once, since repeats reach one state</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p>Check first. The check is only reliable if the tool can find its own request, for example by a reference it put in the body; a title search might find someone else's ticket. Some servers instead accept an <code>Idempotency-Key</code> header that lets a POST be resent safely; it is still an IETF draft, so only if the server supports it (<a href="https://www.ietf.org/archive/id/draft-ietf-httpapi-idempotency-key-header-07.html">IETF draft</a>). Whatever you resend, cap the retries, as with a turn cap.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="s3">
+    <h2>Telling the caller it worked <span class="section-time">2 min</span></h2>
+    <p>Three responses from the task API, each followed by what the wrapper does next.</p>
+    <ol>
+      <li><code>GET /tasks/42</code> returns 200 and the task in the body. The agent reads the body.</li>
+      <li><code>POST /tasks</code> returns 201 with <code>Location: /tasks/43</code> (a header, an extra line sent with the reply) and the new task. The agent now has the new id and can call <code>GET /tasks/43</code> without searching the list.</li>
+      <li><code>DELETE /tasks/42</code> returns 204 with no body. There is nothing to read, so the agent moves on.</li>
+    </ol>
+    <p>Contrast: a design returns 200 for everything, with <code>{"error":"not found"}</code> in the body on failure. The code says "success", so the tool code cannot tell it failed; it passes the body to the model, which spends tokens and often a turn working that out. With a 404, the tool code can decide in code (stop, retry, or hand the model a short "not found" error) before the model sees anything. (This cost is design reasoning, not a figure from a source.)</p>
+    <p>A <dfn>success code</dfn> is a 2xx status, and which one says what kind of success happened (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">MDN, HTTP status codes</a>):</p>
+    <table>
+      <thead><tr><th>Code</th><th>Means</th><th>Agent's next move</th></tr></thead>
+      <tbody>
+        <tr><td>200 OK</td><td>Worked; the body holds the result</td><td>Read the body</td></tr>
+        <tr><td>201 Created</td><td>A new resource exists; <code>Location</code> says where (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/201">MDN, 201</a>)</td><td>Keep the new URL</td></tr>
+        <tr><td>204 No Content</td><td>Worked; the reply must have no body (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/204">MDN, 204</a>)</td><td>Move on</td></tr>
+      </tbody>
+    </table>
+
+    <div class="box why">
+      <span class="label">Why this works</span>
+      <p>The wrapper reads the code before any text, so it learns "worked, here is the new address" or "worked, nothing to say" without parsing a body. What the agent needs next decides the code: data, an address, or nothing.</p>
+    </div>
+    <aside class="note">The server's 204 is the record that task 42 is gone. A model saying "I deleted it" is not a record.</aside>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>The agent's <code>rename_task</code> tool sends <code>PUT /tasks/42</code>, and the agent's next step is to tell the user the task's title and status exactly as the server saved them (it may tidy the title). Which reply serves it best?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="204 says it worked but carries nothing, so the agent needs an extra GET to see what was saved.">204, then the agent sends a GET to look</button></li>
+        <li><button type="button" data-correct="true" data-why="The agent's next step needs the saved task, so return it with 200 and save a call.">200, with the saved task in the body</button></li>
+        <li><button type="button" data-correct="false" data-why="201 means a new resource was created. This PUT replaced a task that already existed.">201, with the saved task in the body</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p>200 with the saved task: the agent needs the result, and nothing new was created, so not 201.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="s4">
+    <h2>Telling the caller what to fix <span class="section-time">3 min</span></h2>
+    <p>Four failing calls to the task API, each with the agent's next move.</p>
+    <ol>
+      <li>The body <code>{"title": "email Priya"</code> is missing its closing brace. The answer is 400: the JSON could not be parsed. Next: rebuild the body.</li>
+      <li>The body <code>{"title":"email Priya","status":"finished"}</code> parses, but only open, done and blocked are allowed. The answer is 422. Next: change the field, because repeating it unmodified will fail the same way.</li>
+      <li><code>GET /tasks/999</code> returns 404: there is no such task. Next: look up the right id, and do not retry the same one.</li>
+      <li><code>POST /tasks</code> while a rule allows only one running "import" task returns 409, with the running task's id in the body. Next: the agent chooses to wait, use that task, or stop.</li>
+    </ol>
+    <p>A <dfn>client error</dfn> is a 4xx status: the request has to change before it can work, and each code says what to change (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">MDN, HTTP status codes</a>):</p>
+    <table>
+      <thead><tr><th>Code</th><th>Means</th><th>Agent's next move</th></tr></thead>
+      <tbody>
+        <tr><td>400 Bad Request</td><td>The request could not be read, such as broken JSON</td><td>Rebuild the body</td></tr>
+        <tr><td>422 Unprocessable Content</td><td>Read fine, but a field's value is not allowed; the same request will fail again (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/422">MDN, 422</a>)</td><td>Change the field</td></tr>
+        <tr><td>404 Not Found</td><td>No resource at that URL (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/404">MDN, 404</a>)</td><td>Find the right id</td></tr>
+        <tr><td>409 Conflict</td><td>A valid body, but the resource's current state forbids it (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/409">MDN, 409</a>)</td><td>Wait, use what exists, or stop</td></tr>
+        <tr><td>500 (a 5xx)</td><td>The server failed; the request may have been fine</td><td>PUT or DELETE: resend a few times, then stop. POST: check first</td></tr>
+      </tbody>
+    </table>
+    <aside class="note">Vendors disagree on where some validation failures go, 400 or 422, and on some 409 against 422 cases. Choose one rule, document it, keep it. This lesson's rule: 400 when the body cannot be read; 422 when a value is not allowed on its own; 409 when every value is allowed but the current state forbids the request.</aside>
+
+    <div class="box why">
+      <span class="label">Why this works</span>
+      <p>Each of the four traces needed a different next move: rebuild the body, change a field, find another id, or wait. "Use 400 for any bad request" is never exactly false, but one shared 400 hides which, so the agent guesses, and might resend a request that can never work.</p>
+    </div>
+    <aside class="note">The 500 row: if the database crashed, the server failed, so whether to resend depends on idempotence, and a fixed cap before stopping is the same idea as the turn cap in <a href="0002-how-an-agent-decides-it-is-done.html">lesson 0002</a>. This is design reasoning; RFC 9110 section 9.2.2 allows automatic resends of idempotent requests but sets no count.</aside>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>Under this lesson's rule, the agent calls <code>POST /users</code> with a well-formed email that someone has already registered. Which code?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="true" data-why="Every value is allowed; it is the current state, an existing user with that email, that forbids the request.">409, since the current state forbids it</button></li>
+        <li><button type="button" data-correct="false" data-why="That fits an email with no at-sign. This value is allowed on its own; the trouble is someone already owns it.">422, since the email value is not allowed</button></li>
+        <li><button type="button" data-correct="false" data-why="The body was read fine, so 400 would send the agent to rebuild something that was not broken.">400, since the body cannot be accepted</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p>409: every value is allowed, but the state conflicts. Some APIs choose 422 here, which is why the rule must be written down.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="practice">
+    <h2>Worked example and practice <span class="section-time">3 min</span></h2>
+    <div class="box worked">
+      <span class="label">Worked example</span>
+      <p>Design the "mark task 42 done" call, choosing the method and every status code it can return so the agent's next move is clear.</p>
+      <ol>
+        <li><strong>Name what it does to state.</strong> It sets one task's status, so it changes state and cannot be a GET (section 1).</li>
+        <li><strong>Choose the method.</strong> A timeout is likely, so a repeat must be harmless: <code>PUT /tasks/42</code> with the whole task (section 2).</li>
+        <li><strong>Choose the success code.</strong> The agent will confirm to the user what was saved, so 200 with the saved task (section 3).</li>
+        <li><strong>List the errors it can return, each with the agent's next move.</strong> 400, body is not JSON: rebuild it. 404, no task 42: find the right id. 422, status value not allowed: change the field. 409, an import that is running right now is using task 42 (a new rule, for this example): wait or stop. 500: resend the PUT a couple of times at most, then stop and report.</li>
+      </ol>
+      <p>Whether the agent may change task 42 at all is the server's check, not the agent's; that is the next lesson. As you said after lesson 0002, the tool code sends only fully validated calls.</p>
+    </div>
+    <div class="check">
+      <span class="label">Your turn</span>
+      <p>Do the same for the agent's notes API. For each call, first ask: does it change state, and is a repeat harmless? Row one is filled. Then, for each failure, give the code and the agent's next move: note 9 is missing; the body's <code>tags</code> field is not a list; a note with the same title already exists; the server returns 500 on "save a new note".</p>
+      <table>
+        <thead><tr><th>Call</th><th>Changes state? Repeat harmless?</th><th>Method</th><th>Success code</th></tr></thead>
+        <tbody>
+          <tr><td>Save a new note</td><td>Yes; no</td><td>POST</td><td>201, with Location</td></tr>
+          <tr><td>Read note 9</td><td>?</td><td>?</td><td>?</td></tr>
+          <tr><td>Replace note 9</td><td>?</td><td>?</td><td>?</td></tr>
+          <tr><td>Remove note 9</td><td>?</td><td>?</td><td>?</td></tr>
+        </tbody>
+      </table>
+      <details>
+        <summary>Show a solution</summary>
+        <p>Read: no change, harmless; GET, 200 with the note. Replace: changes, harmless; PUT, 200 with the saved note or 204. Remove: changes, harmless; DELETE, 204. Failures: 404, find the right id; 422 for <code>tags</code> that is not a list (a value not allowed on its own), change the field; 409 for the duplicate title (allowed values, conflicting state), pick another title or use the existing note; 500 on the POST, check whether the note was saved before resending.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="summary">
+    <h2>Summary <span class="section-time">1 min</span></h2>
+    <div class="box summary">
+      <table>
+        <thead><tr><th>Decision</th><th>Ask</th><th>Choices</th></tr></thead>
+        <tbody>
+          <tr><td>Method</td><td>Does it change state? Is a repeat harmless?</td><td>GET reads; POST adds; PUT sets; DELETE removes</td></tr>
+          <tr><td>Success code</td><td>What does the caller need back?</td><td>200 data; 201 a new address; 204 nothing</td></tr>
+          <tr><td>Error code</td><td>What must the caller change?</td><td>400 body; 422 a value; 404 the id; 409 wait for the state</td></tr>
+          <tr><td>Server error</td><td>Is a resend safe?</td><td>5xx: only for an idempotent method, a few times</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Say it in your own words:</strong> pick one call from a tool you would build, and use the questions above to explain its method and its codes.</p>
+    </div>
+    <p>Not covered here: PATCH, HEAD, redirects (3xx), 410, 429 and back-off. Next: who may make a call at all, 401 against 403 (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/401">MDN, 401</a>), and permission checks on write tools.</p>
+  </section>
+
+  <section id="further" class="go-further">
+    <h2>Go further</h2>
+    <p><strong>Read or watch next:</strong> <a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110, "HTTP Semantics"</a>, the standard that defines methods and status codes; long, so use its contents: sections 9.2 and 9.3 for methods, section 15 for status codes.</p>
+    <ul>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods">MDN, HTTP request methods</a>: the readable companion for each method.</li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Glossary/Idempotent">MDN, Idempotent</a>: the definition, with the DELETE and POST cases.</li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">MDN, HTTP status codes</a>: an index of every code; follow it to the page for one code.</li>
+    </ul>
+  </section>
+
+  <footer class="closing">
+    <p>Anything unclear? Ask me in the chat; I can explain any part again, another way, or go deeper. And tell me what you are building, so the next lesson can use your API instead of the stand-in.</p>
+    <p>Ask me for a quiz on this lesson when you want to check what stuck.</p>
+  </footer>
+
+</main>
+<script>
+  // Practice checks: mark the chosen option and explain it at once.
+  document.querySelectorAll("[data-check]").forEach(function (box) {
+    var buttons = box.querySelectorAll("button[data-correct]");
+    var out = box.querySelector(".feedback");
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        buttons.forEach(function (b) { b.classList.remove("right", "wrong"); });
+        var right = button.getAttribute("data-correct") === "true";
+        button.classList.add(right ? "right" : "wrong");
+        if (out) { out.textContent = (right ? "Yes. " : "Not quite. ") + (button.getAttribute("data-why") || ""); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

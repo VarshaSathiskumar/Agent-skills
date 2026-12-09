@@ -1,0 +1,17 @@
+{
+  "id": "0002",
+  "items": [
+    {
+      "id": "q1",
+      "answer": "b",
+      "rationale": "Failure. The turn 6 reply requests a tool, so its stop_reason is tool_use and the loop does not break; the tool runs, the counter reaches 7 and the code raises before any final answer. Picking a shows M5 (reading the reply's text instead of whether it requested a tool); picking c shows M4 (counting the run as done because it ended within the cap).",
+      "distractors": {"a": "M5", "c": "M4"}
+    },
+    {
+      "id": "q2",
+      "answer": "failure",
+      "accepted": ["it fails", "fails", "end in failure", "ends in failure", "failure, the loop raises an error", "it ends in failure", "the run fails", "a failure"],
+      "rationale": "Failure. max_tokens means the reply was cut off: it is neither tool_use (so the loop does not continue) nor end_turn (so it does not break as done), and the loop raises. Answering success shows M6 (any reply without a tool request is a finished answer); answering continue treats a cut-off reply like a tool request."
+    }
+  ]
+}

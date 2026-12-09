@@ -1,0 +1,50 @@
+{
+  "id": "0003",
+  "objective": "O3",
+  "title": "How an agent chooses a tool",
+  "items": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "A backend admin agent is sent two tools with every request: `get_user(user_id)` and `list_invoices(user_id)`. The app's Python code also has a `delete_user(user_id)` function, but it is not in the tools list sent to the model. A user writes \"Delete user 77.\" What is the most likely outcome?",
+      "options": [
+        {"id": "a", "text": "It requests delete_user, which the app's code already has"},
+        {"id": "b", "text": "It replies in text that it has no way to delete users"},
+        {"id": "c", "text": "It deletes user 77 itself, once it confirms the request"},
+        {"id": "d", "text": "It requests get_user, because that tool takes a user_id"}
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "objective": "O3",
+      "stem": "A support agent handles 1,000 requests a day. Today, with two vague tool descriptions, it picks the wrong tool on 15% of requests, and each wrong pick wastes 600 tokens (the useless result plus an extra round trip). Rewriting both descriptions adds 60 tokens to every request and cuts wrong picks to 3%. Ignoring caching, how many tokens a day does the rewrite save overall? Give the exact number; a negative number means it costs more.",
+      "unit": "tokens per day"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "A shop agent has `search_products(query)`, described as \"Full-text search over the product catalog; returns product names and SKUs.\" It also has `get_inventory(sku)`. Asked \"How many SKU-1182 are left in the Denver warehouse?\", runs keep calling `search_products` instead. Which new description for `get_inventory` most reliably fixes the pick?",
+      "options": [
+        {"id": "a", "text": "\"Gets inventory data for products in the system. Use for inventory.\""},
+        {"id": "b", "text": "\"Fast, reliable inventory lookup across every warehouse and product.\""},
+        {"id": "c", "text": "\"Looks up products and their stock. Use for any product question.\""},
+        {"id": "d", "text": "\"Returns stock count per warehouse for one SKU. Not for product search.\""}
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short",
+      "objective": "O3",
+      "stem": "In a Python agent loop, the model's reply comes back with `stop_reason` `tool_use`, a tool name `get_forecast` and input `{\"city\": \"Pune\"}`. A teammate assumes the forecast is already somewhere in that reply. Who has to call the weather API next to get the forecast: the model or the app's code?"
+    },
+    {
+      "id": "q5",
+      "type": "short",
+      "objective": "O3",
+      "stem": "An agent is sent 30 tool definitions upfront on every request, with no caching. You lengthen the descriptions of two of them, `get_order` and `get_invoice`, by 60 tokens in total. A teammate says the extra 60 tokens are only paid on requests where the model calls one of those two tools. Are the extra tokens paid on every request, or only on requests that call one of the two tools?"
+    }
+  ]
+}

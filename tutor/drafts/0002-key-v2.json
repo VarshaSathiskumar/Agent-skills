@@ -1,0 +1,17 @@
+{
+  "id": "0002",
+  "items": [
+    {
+      "id": "q1",
+      "answer": "c",
+      "rationale": "Turn 6, success. The turn 5 reply requested a tool, so its stop_reason was tool_use and the loop went on; the turn 6 reply requested no tool and ended with end_turn, so the loop broke there before the counter ever passed 6. Picking a shows M5 (treating answer text as the end even though a tool was requested); picking b or d judges the exit by the turn count instead of by the last reply.",
+      "distractors": {"a": "M5"}
+    },
+    {
+      "id": "q2",
+      "answer": 7,
+      "tolerance": 0,
+      "rationale": "7 turns. A stuck run makes at most N calls, each reading 12,000 tokens, so 12,000 x N must stay at or under 90,000: N = 7 gives 84,000, and N = 8 gives 96,000, which is over. A cap of 7 still lets every normal 2-to-4-turn run finish. An answer of 8 rounds 7.5 up and breaks the budget; 6 counts one call too many per cap."
+    }
+  ]
+}

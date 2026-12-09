@@ -1,0 +1,32 @@
+{
+  "id": "0001",
+  "objective": "O1",
+  "title": "Where an agent's MCP tokens go",
+  "items": [
+    {
+      "id": "q1",
+      "type": "numeric",
+      "objective": "O1",
+      "stem": "An agent has two MCP servers connected, and its client loads all tool definitions upfront. The Jira server's definitions total 12,000 tokens and the Notion server's total 8,000 tokens. During one session the agent sends 10 requests to the model; in 2 of them the model calls a Jira tool, and it never calls a Notion tool. Counting tool definitions only (no system prompt, messages or tool results) and ignoring any caching, how many tokens of definitions does the model read across the whole session? Give the exact number of tokens.",
+      "unit": "tokens"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "objective": "O1",
+      "stem": "A support agent calls a `search_tickets` MCP tool to find the newest ticket from one customer. The tool returns all 400 of that customer's tickets as JSON, about 60,000 tokens, and the agent then replies with a single ticket ID. Which change cuts the tokens spent on this step the most?",
+      "options": [
+        {"id": "a", "text": "Shorten the user's request to one line"},
+        {"id": "b", "text": "Switch to a model with more context"},
+        {"id": "c", "text": "Have the tool return only the newest"},
+        {"id": "d", "text": "Tell the model to skip older tickets"}
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short",
+      "objective": "O1",
+      "stem": "An agent uses direct tool calls to move a 30,000-token CSV: it calls `storage.read_file`, which returns the file's contents, then calls `warehouse.upload(content=...)` with those contents. The two tools live on different MCP servers. A teammate proposes moving both tools, unchanged, onto one MCP server, so that the file 'stays inside the server' and stops costing tokens. Would this reduce the tokens the model spends on the file's contents? Answer yes or no."
+    }
+  ]
+}

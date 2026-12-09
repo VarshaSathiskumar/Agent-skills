@@ -1,0 +1,35 @@
+{
+  "id": "0003",
+  "items": [
+    {
+      "id": "q1",
+      "answer": "b",
+      "rationale": "b: the model can only request tools whose definitions it was sent, and delete_user was never described, so it can only answer in text. Picking a shows M8 (the model can reach any function the app has); c shows M9 (the model runs tools itself); d is a pick on a matching parameter rather than on what the tool does.",
+      "distractors": {"a": "M8", "c": "M9"}
+    },
+    {
+      "id": "q2",
+      "answer": 12000,
+      "tolerance": 0,
+      "rationale": "12,000: before, 1,000 x 0.15 x 600 = 90,000 tokens wasted; after, 1,000 x 0.03 x 600 = 18,000 wasted plus 1,000 x 60 = 60,000 for the longer descriptions, 78,000 in all; 90,000 - 78,000 = 12,000. An answer of -60,000 counts only the added description tokens, which is M7 (shorter descriptions are always cheaper); 72,000 forgets the description cost."
+    },
+    {
+      "id": "q3",
+      "answer": "d",
+      "rationale": "d: it says what the tool returns, for which input, and when not to use it, which removes the overlap with search_products. a and b say only what the tool is about, so a stock question still fits both tools (M10); c widens the overlap by claiming every product question.",
+      "distractors": {"a": "M10", "b": "M10", "c": "M10"}
+    },
+    {
+      "id": "q4",
+      "answer": "the app's code",
+      "accepted": ["the app", "app", "app code", "the app's code", "the application", "the application code", "my code", "our code", "the code", "the app calls it", "the app's code calls it"],
+      "rationale": "The app's code: a tool_use reply is only a request naming the tool and its input; the app runs get_forecast and sends the result back as a tool_result. Answering the model shows M9 (the model runs tools itself)."
+    },
+    {
+      "id": "q5",
+      "answer": "every request",
+      "accepted": ["on every request", "every", "every request", "all requests", "on all requests", "paid on every request", "every single request", "each request", "on each request"],
+      "rationale": "Every request: all 30 definitions, descriptions included, are sent upfront each time, and the model reads them to decide whether to call any tool, so the 60 tokens are paid whether or not get_order or get_invoice runs. Answering only on calls shows M1 (definitions are billed on use, not per request)."
+    }
+  ]
+}

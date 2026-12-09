@@ -1,0 +1,35 @@
+{
+  "id": "0003",
+  "items": [
+    {
+      "id": "q1",
+      "answer": "b",
+      "rationale": "b: the model can only request tools whose definitions it was sent, and refund_order was never sent as a tool; a sentence in the system prompt or a function in the backend does not make one. Picking c as impossible shows M11 (the model must request a tool whenever tools are sent); not seeing b as impossible shows M8.",
+      "distractors": {"c": "M11"}
+    },
+    {
+      "id": "q2",
+      "answer": 12000,
+      "tolerance": 0,
+      "rationale": "12,000: before, 1,000 x 0.15 x 600 = 90,000 tokens wasted; after, 1,000 x 0.03 x 600 = 18,000 wasted plus 1,000 x 60 = 60,000 for the longer descriptions, 78,000 in all; 90,000 - 78,000 = 12,000. An answer of -60,000 counts the added description tokens and ignores the wrong picks they prevent (M7, shorter descriptions are always cheaper); 72,000 counts the prevented wrong picks but treats the longer descriptions as free."
+    },
+    {
+      "id": "q3",
+      "answer": "c",
+      "rationale": "c: get_inventory's description already says what it returns and when to use it; the overlap comes from search_products, whose 'returns product names and SKUs' fits a SKU question, and a 'when not' line on it removes that overlap. a saves tokens but makes the pick vaguer (M7); d adds detail on what get_inventory does without removing the overlap (M10); b changes only the name and makes the two tools look more alike.",
+      "distractors": {"a": "M7", "d": "M10"}
+    },
+    {
+      "id": "q4",
+      "answer": "d",
+      "rationale": "d: a tool_use reply is only a request naming the tool and its input; the app runs get_forecast and sends the result back as a tool_result, and only then can the model answer. a shows M9 (the model runs tools itself); b mistakes the request's input for its result.",
+      "distractors": {"a": "M9"}
+    },
+    {
+      "id": "q5",
+      "answer": 12.5,
+      "tolerance": 0.05,
+      "rationale": "12.5: the rewrite costs 50 tokens on every request and saves 400 on each wrong pick it prevents, so it breaks even when 400 x drop = 50, a drop of 50 / 400 = 0.125, or 12.5 percentage points. An answer of 8 inverts the ratio (400 / 50); treating any added tokens as a loss, whatever the drop, is M7."
+    }
+  ]
+}

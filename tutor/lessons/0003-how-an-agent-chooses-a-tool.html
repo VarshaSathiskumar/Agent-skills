@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="p3-minutes" content="5">
+  <meta name="p3-objective" content="O3">
+  <title>How an agent decides which tool to call</title>
+  <style>
+    :root {
+      --bg: #fffdf8;
+      --text: #1f1d1a;
+      --muted: #6b665e;
+      --rule: #e4dfd4;
+      --accent: #9a4517;
+      --accent-soft: #f7ede4;
+      --warn: #8c2f39;
+      --warn-soft: #f9eaec;
+      --ok: #2f6b3a;
+      --ok-soft: #e7f2e9;
+      --code-bg: #f3efe6;
+      --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171614;
+        --text: #e9e5dc;
+        --muted: #a49e93;
+        --rule: #36332e;
+        --accent: #eaa77a;
+        --accent-soft: #2c231d;
+        --warn: #f0a3ac;
+        --warn-soft: #2f1f22;
+        --ok: #9fd3a8;
+        --ok-soft: #1c2a1f;
+        --code-bg: #23211e;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 19px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--serif); line-height: 1.6; }
+    main { max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    p, li { hyphens: auto; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+    h1, h2, h3 { line-height: 1.25; font-weight: 600; }
+    h1 { font-size: 2.1rem; margin: 0.25rem 0 1rem; }
+    h2 { font-size: 1.45rem; margin: 3rem 0 0.75rem; }
+    h3 { font-size: 1.1rem; margin: 2rem 0 0.5rem; }
+    .kicker, .label, .meta, .section-time, figcaption, summary, th, nav.toc, footer.closing {
+      font-family: var(--sans);
+    }
+    .kicker { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .lead { font-size: 1.15rem; }
+    .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.85rem; color: var(--muted);
+            border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 0.5rem 0; margin: 1.5rem 0; }
+    nav.toc { font-size: 0.9rem; margin: 1.5rem 0 2rem; }
+    nav.toc ol { padding-left: 1.2rem; margin: 0.4rem 0 0; }
+    .section-time { font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.4rem; white-space: nowrap; }
+    dfn { font-style: normal; font-weight: 600; }
+    aside.note { font-size: 0.9rem; color: var(--muted); border-left: 2px solid var(--rule); padding-left: 1rem; margin: 1.25rem 0; }
+    .box { border-radius: 6px; padding: 1rem 1.25rem; margin: 1.75rem 0; }
+    .box > :first-child { margin-top: 0; }
+    .box > :last-child { margin-bottom: 0; }
+    .label { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .mission { background: var(--accent-soft); }
+    .mission .label { color: var(--accent); }
+    .misconception { background: var(--warn-soft); border-left: 4px solid var(--warn); }
+    .misconception .label { color: var(--warn); }
+    .worked { border: 1px solid var(--rule); }
+    .why { border-left: 4px solid var(--accent); background: var(--accent-soft); }
+    .why .label { color: var(--accent); }
+    .worked ol { padding-left: 1.3rem; }
+    .summary { border: 1px solid var(--rule); }
+    figure { margin: 2rem 0; }
+    figure svg { display: block; width: 100%; height: auto; }
+    figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 1.5rem 0; }
+    th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--rule); }
+    th { font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+    code, pre { font-family: var(--mono); font-size: 0.85em; background: var(--code-bg); border-radius: 4px; }
+    code { padding: 0.1em 0.3em; }
+    pre { padding: 1rem; overflow-x: auto; line-height: 1.45; }
+    pre code { padding: 0; background: none; font-size: 1em; }
+    .check { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.25rem; margin: 1.75rem 0; }
+    .check .label { color: var(--accent); }
+    .check p { margin: 0.25rem 0; }
+    .choices { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.5rem; }
+    .choices button { width: 100%; text-align: left; font: inherit; font-size: 0.95rem; color: inherit; background: transparent;
+                      border: 1px solid var(--rule); border-radius: 6px; padding: 0.55rem 0.8rem; cursor: pointer; }
+    .choices button:hover { border-color: var(--accent); }
+    .choices button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .choices button.right { border-color: var(--ok); background: var(--ok-soft); }
+    .choices button.wrong { border-color: var(--warn); background: var(--warn-soft); }
+    .feedback { font-size: 0.95rem; margin: 0.6rem 0 0; }
+    .feedback:empty { margin: 0; }
+    details { margin-top: 0.75rem; }
+    summary { font-size: 0.85rem; color: var(--accent); cursor: pointer; }
+    details > :not(summary) { margin: 0.5rem 0 0; }
+    .go-further li { margin-bottom: 0.6rem; }
+    footer.closing { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 0.9rem; color: var(--muted); }
+    @media (max-width: 32rem) {
+      html { font-size: 17px; }
+      h1 { font-size: 1.75rem; }
+      main { padding-top: 2rem; }
+    }
+    @media print {
+      :root { --bg: #fff; --text: #000; --muted: #444; --rule: #ccc; --accent: #000; --accent-soft: #f2f2f2;
+              --warn: #000; --warn-soft: #f2f2f2; --ok: #000; --ok-soft: #fff; --code-bg: #f2f2f2; }
+      html { font-size: 11.5pt; }
+      main { max-width: none; padding: 0; }
+      nav.toc { display: none; }
+      a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; word-break: break-all; }
+      .box, .check, figure, table, pre { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<main>
+
+  <header>
+    <div class="kicker">Lesson 3 &middot; 5 minutes</div>
+    <h1>How an agent decides which tool to call</h1>
+    <p class="lead">By the end of this lesson you can say what the model reads to pick a tool, and rewrite two vague tool descriptions so the agent picks the right one, with the token price of doing so.</p>
+    <div class="meta">
+      <span>Builds on <a href="0001-why-mcp-eats-tokens.html">lesson 1</a> and <a href="0002-how-an-agent-decides-it-is-done.html">lesson 2</a></span>
+    </div>
+    <div class="box mission">
+      <span class="label">Why this matters for you</span>
+      <p>Every tool you add to an agent costs tokens and risks a wrong pick; today you see how to keep both in check.</p>
+    </div>
+  </header>
+
+  <section id="warm-up">
+    <h2>Warm-up <span class="section-time">30 s</span></h2>
+    <div class="check">
+      <span class="label">Recall</span>
+      <p>When tools are looked up on demand, you said the agent might miss the right one. What did you say makes discovery reliable?</p>
+      <details>
+        <summary>Check your answer</summary>
+        <p>Clear names and descriptions. That same text decides which tool gets picked.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="s1">
+    <h2>The model picks from the definitions it was sent <span class="section-time">1.5 min</span></h2>
+    <p>A support agent for an online shop is sent two read-only tools with the user message &ldquo;Where is order 8841?&rdquo;:</p>
+<pre><code>get_order(order_id):
+  "Returns the status and delivery
+   date of one order."
+get_product(product_id):
+  "Returns the price and stock
+   of one product."</code></pre>
+    <ol>
+      <li>Only <code>get_order</code> fits a question about an order, so the model picks it.</li>
+      <li>It replies with a request:
+<pre><code>{"type": "tool_use",
+ "id": "toolu_01...",
+ "name": "get_order",
+ "input": {"order_id": "8841"}}</code></pre></li>
+      <li>The app runs it and returns a <code>tool_result</code> with the same id (lesson 2).</li>
+    </ol>
+    <p>Asked &ldquo;What is 2 + 2?&rdquo;, it requests no tool and ends with <code>end_turn</code>, the exit you know from lesson 2: calling no tool is a choice too.</p>
+
+    <figure>
+      <svg viewBox="0 0 640 210" role="img" aria-labelledby="fig1-title">
+        <title id="fig1-title">App and model: question in, request out, result back.</title>
+        <defs>
+          <marker id="arrow1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="10" y="15" width="170" height="180" rx="8"/>
+          <rect x="460" y="15" width="170" height="180" rx="8" style="stroke: var(--accent)"/>
+          <line x1="185" y1="70" x2="455" y2="70" marker-end="url(#arrow1)"/>
+          <line x1="455" y1="115" x2="185" y2="115" marker-end="url(#arrow1)"/>
+          <line x1="185" y1="165" x2="455" y2="165" marker-end="url(#arrow1)"/>
+        </g>
+        <g fill="currentColor" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+          <text x="95" y="95">Your app</text>
+          <text x="95" y="120">runs the code</text>
+          <text x="545" y="95" style="fill: var(--accent)">Model</text>
+          <text x="545" y="120" style="fill: var(--accent)">reads the text</text>
+          <text x="320" y="60">1 question + tools</text>
+          <text x="320" y="105">2 tool_use: get_order</text>
+          <text x="320" y="155">3 tool_result</text>
+        </g>
+      </svg>
+      <figcaption>Figure 1. The model only requests; the code on the left does the running.</figcaption>
+    </figure>
+
+    <p>What the model read is a <dfn>tool definition</dfn>: a <code>name</code>, a <code>description</code> and an <code>input_schema</code>, which the API turns into part of the model's system prompt (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">Claude docs, Define tools</a>). The model never runs a tool or sees its code; it only requests one (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">How tool use works</a>). With MCP, the server supplies these fields, so you choose between its author's words.</p>
+
+    <div class="box why">
+      <span class="label">Why this works</span>
+      <p>The model knows only what it is sent, so the definitions are its main view of what it can do; your system prompt and the conversation can steer the pick too (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">Define tools</a>). A function your code has but never described is not a choice it can make.</p>
+    </div>
+
+    <aside class="note">Read-only is not harmless: the app still checks that the signed-in user owns order 8841 before running the query.</aside>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>The shop's code also has a <code>refund_order</code> function, but the model is sent only <code>get_order</code> and <code>get_product</code>. A user writes &ldquo;Refund order 8841.&rdquo; What can the model do?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="What does the model actually receive: your code, or the definitions? Only the definitions, so it has no view of the shop's functions.">It reads the shop's code, finds refund_order and requests it</button></li>
+        <li><button type="button" data-correct="false" data-why="Who runs a tool: the model or your app? The app. A request for an unknown name finds nothing in the app's list, so the app returns an error result instead of running anything.">It requests refund_order, and the app runs it as asked</button></li>
+        <li><button type="button" data-correct="true" data-why="Right. No refund tool was described, so it replies in text or uses get_order. If it ever names an unknown tool, the app's lookup fails and nothing runs.">No refund tool was described, so it answers in text</button></li>
+        <li><button type="button" data-correct="false" data-why="Is the model where permissions are enforced? No, the app is. The reason here is simpler: no refund tool was described to it.">It refuses, because the model enforces refund permissions</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="s2">
+    <h2>A good description makes the pick reliable <span class="section-time">1.5 min</span></h2>
+    <p>The agent now has <code>get_customer</code>, &ldquo;Gets customer info.&rdquo;, and <code>lookup_account</code>, &ldquo;Looks up an account.&rdquo; The user asks &ldquo;What plan is jlee@example.com on?&rdquo;</p>
+    <ol>
+      <li>Both fit, so the model guesses <code>get_customer</code>.</li>
+      <li>The result holds a name, email and phone, no plan: say 400 tokens (assumed), now in context.</li>
+      <li>A second call, to <code>lookup_account</code>, answers.</li>
+    </ol>
+    <p>Now rewrite both:</p>
+<pre><code>get_customer: "Returns name, email and phone
+  for one customer, by email. Use for contact
+  questions. Not for plan or billing; use
+  lookup_account."
+lookup_account: "Returns plan, billing status
+  and renewal date for one account, by email.
+  Use for plan and billing questions. Does not
+  return contact details."</code></pre>
+    <p>Re-trace: one call, to <code>lookup_account</code>, and it is right. A rewrite lowers the miss rate; it does not remove it, so compare a few runs before and after.</p>
+
+    <p>What the rewrite changed is the <dfn>tool description</dfn>, which the docs call &ldquo;by far the most important factor in tool performance&rdquo; (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">Define tools</a>). A good one answers three questions: what does it do and return, when should it be used, and when should it not.</p>
+
+    <div class="box why">
+      <span class="label">Why this works</span>
+      <p>The model knows little about a tool beyond its definition, so when two descriptions fit one request it can only guess. Overlapping, vague tools confuse agents (<a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Writing tools for agents</a>); saying when not to use a tool removes the overlap.</p>
+    </div>
+
+    <div class="box misconception">
+      <span class="label">A common mix-up</span>
+      <p>&ldquo;Shorter descriptions are always cheaper.&rdquo; Not here: about 55 extra tokens a request, against about 400 plus a round trip per wrong pick (assumed).</p>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p><code>search_docs</code> searches the text inside documents; <code>find_files</code> matches file names. Runs keep confusing them. Which new <code>find_files</code> description stops it?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="Does it say when not to use it? No, so a question about document contents still fits both tools.">&ldquo;Returns paths of files whose names match. Use to locate a file.&rdquo;</button></li>
+        <li><button type="button" data-correct="false" data-why="Does it say what comes back? No, and it says nothing about when not to use it either.">&ldquo;Finds files in the workspace quickly. Use it for files.&rdquo;</button></li>
+        <li><button type="button" data-correct="true" data-why="Right: what it returns, when to use it, and when not, pointing to the other tool.">&ldquo;Returns paths matching a name. Not for contents; use search_docs.&rdquo;</button></li>
+        <li><button type="button" data-correct="false" data-why="Does this add anything the name did not say? It only repeats the name, so the overlap stays.">&ldquo;Finds files. A tool for finding files by their name.&rdquo;</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="practice">
+    <h2>Worked example and practice <span class="section-time">1 min</span></h2>
+    <div class="box worked">
+      <span class="label">Worked example</span>
+      <p>You add <code>list_orders(customer_id, month)</code> beside <code>get_order</code>, for &ldquo;Show all orders for customer 552 in March 2026.&rdquo;</p>
+      <ol>
+        <li><strong>Overlap:</strong> both are about &ldquo;orders&rdquo;, so a bad pick is likely.</li>
+        <li><strong>Describe:</strong> &ldquo;Returns order ids and statuses for one customer in one month. Use for all of a customer's orders. Not for one order's details; use <code>get_order</code>.&rdquo;</li>
+        <li><strong>Price:</strong> words added &times; about 1.5 tokens a word: 25 words, about 38 tokens per request, against about 400 per wrong guess (assumed). It pays for itself if it prevents a wrong pick on about 1 request in 10. Keep it, and watch a few runs.</li>
+      </ol>
+    </div>
+    <div class="check">
+      <span class="label">Your turn</span>
+      <p>An agent has <code>get_order</code>: &ldquo;Gets an order.&rdquo; and <code>get_invoice</code>: &ldquo;Gets an invoice.&rdquo; Name the overlap, rewrite both, and estimate the extra tokens per request.</p>
+      <details>
+        <summary>Show a solution</summary>
+        <p>Overlap: both take an order id, so &ldquo;How much was order 8841?&rdquo; fits either. <code>get_order</code>: &ldquo;Returns status and delivery date for one order. Use for delivery questions. Not for amounts; use <code>get_invoice</code>.&rdquo; <code>get_invoice</code>: &ldquo;Returns total, tax and payment status for one order. Use for billing questions. Not for delivery; use <code>get_order</code>.&rdquo; Extra: (35 &minus; 6) words &times; 1.5 &asymp; 45 tokens per request (assumed).</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="summary">
+    <h2>Summary <span class="section-time">30 s</span></h2>
+    <div class="box summary">
+      <ul>
+        <li>The model judges the request against the tool definitions it was sent and requests one, or none; your app runs it.</li>
+        <li>A good description answers three questions: what does it do and return, when should it be used, and when should it not.</li>
+      </ul>
+      <p><strong>Say it in your own words:</strong> how does the model choose between <code>get_order</code> and <code>get_invoice</code>, and why does a vague pair make it guess?</p>
+    </div>
+  </section>
+
+  <section id="further" class="go-further">
+    <h2>Go further</h2>
+    <p><strong>Read next:</strong> <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">Define tools (Claude docs)</a>, its best-practices part on writing descriptions.</p>
+    <ul>
+      <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">How tool use works (Claude docs)</a>: the model requests, the application runs.</li>
+      <li><a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Writing tools for agents (Anthropic engineering)</a>: overlapping tools and clear purposes.</li>
+    </ul>
+    <p>Later: merging overlapping tools, and checking a call before it runs.</p>
+  </section>
+
+  <footer class="closing">
+    <p>Ask me anything about this in the chat, or ask for a quiz when you are ready.</p>
+  </footer>
+
+</main>
+<script>
+  // Practice checks: mark the chosen option and explain it at once.
+  document.querySelectorAll("[data-check]").forEach(function (box) {
+    var buttons = box.querySelectorAll("button[data-correct]");
+    var out = box.querySelector(".feedback");
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        buttons.forEach(function (b) { b.classList.remove("right", "wrong"); });
+        var right = button.getAttribute("data-correct") === "true";
+        button.classList.add(right ? "right" : "wrong");
+        if (out) { out.textContent = (right ? "Yes. " : "Not quite. ") + (button.getAttribute("data-why") || ""); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

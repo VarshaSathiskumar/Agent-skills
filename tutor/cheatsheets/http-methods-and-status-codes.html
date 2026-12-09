@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cheat sheet: HTTP methods and status codes for an agent's API</title>
+  <style>
+    :root { --bg: #fffdf8; --text: #1f1d1a; --muted: #6b665e; --rule: #e4dfd4; --accent: #9a4517; --code-bg: #f3efe6;
+            --serif: Charter, "Iowan Old Style", Cambria, Georgia, serif; --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #171614; --text: #e9e5dc; --muted: #a49e93; --rule: #36332e; --accent: #eaa77a; --code-bg: #23211e; } }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--serif); line-height: 1.5; }
+    main { max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem; }
+    h1 { font-size: 1.6rem; margin: 0 0 0.5rem; } h2 { font-size: 1.15rem; margin: 1.75rem 0 0.4rem; }
+    p.sub, th, footer { font-family: var(--sans); } p.sub { color: var(--muted); font-size: 0.9rem; margin: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; vertical-align: top; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--rule); }
+    th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    code { font-family: var(--mono); font-size: 0.85em; background: var(--code-bg); padding: 0.05em 0.3em; border-radius: 3px; }
+    a { color: var(--accent); }
+    footer { margin-top: 1.5rem; font-size: 0.85rem; color: var(--muted); }
+    @media print { :root { --bg: #fff; --text: #000; --muted: #444; --rule: #ccc; --accent: #000; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>HTTP methods and status codes</h1>
+  <p class="sub">From <a href="../lessons/0004-rest-methods-and-status-codes.html">lesson 0004</a>. Three questions: what does the call do to state, what does the caller need back, what must the caller change?</p>
+
+  <h2>Method: what it does to state, and whether a repeat is harmless</h2>
+  <table>
+    <thead><tr><th>Method</th><th>Does</th><th>Safe</th><th>Idempotent</th><th>After a timeout</th></tr></thead>
+    <tbody>
+      <tr><td>GET</td><td>Reads</td><td>Yes</td><td>Yes</td><td>Resend</td></tr>
+      <tr><td>POST</td><td>Adds one more</td><td>No</td><td>No</td><td>Check first (by your own reference), or use an Idempotency-Key if the server supports it</td></tr>
+      <tr><td>PUT</td><td>Sets the whole resource</td><td>No</td><td>Yes</td><td>Resend, with a cap</td></tr>
+      <tr><td>DELETE</td><td>Removes</td><td>No</td><td>Yes</td><td>Resend; a 404 on the retry means already gone</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Success code: what the caller needs back</h2>
+  <table>
+    <thead><tr><th>Code</th><th>Means</th><th>Typical for</th></tr></thead>
+    <tbody>
+      <tr><td>200 OK</td><td>Worked; result in the body</td><td>GET; PUT that returns the saved resource</td></tr>
+      <tr><td>201 Created</td><td>New resource; <code>Location</code> says where</td><td>POST that creates</td></tr>
+      <tr><td>204 No Content</td><td>Worked; no body</td><td>DELETE; PUT with nothing to return</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Error code: what the caller must change</h2>
+  <table>
+    <thead><tr><th>Code</th><th>Means (this lesson's rule)</th><th>Agent's next move</th></tr></thead>
+    <tbody>
+      <tr><td>400</td><td>Body cannot be read</td><td>Rebuild the body</td></tr>
+      <tr><td>422</td><td>A value is not allowed on its own</td><td>Change the field</td></tr>
+      <tr><td>404</td><td>Nothing at that URL</td><td>Find the right id</td></tr>
+      <tr><td>409</td><td>Values allowed, current state forbids it</td><td>Wait, use what exists, or stop</td></tr>
+      <tr><td>5xx</td><td>Server failed</td><td>Idempotent: resend a few times, then stop. POST: check first</td></tr>
+    </tbody>
+  </table>
+
+  <footer>Sources: <a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110</a>; <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods">MDN, HTTP request methods</a>; <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status">MDN, HTTP status codes</a>. Vendors differ on 400/422/409; write your rule down.</footer>
+</main>
+</body>
+</html>

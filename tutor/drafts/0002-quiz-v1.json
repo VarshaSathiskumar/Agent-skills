@@ -1,0 +1,24 @@
+{
+  "id": "0002",
+  "objective": "O2",
+  "title": "How an agent decides when it is done",
+  "items": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "objective": "O2",
+      "stem": "An analytics agent answers questions with a `run_sql` tool. Its loop breaks when `stop_reason` is `\"end_turn\"`, and a counter at the top of the loop raises an error once the turn count passes 6. In one run the model calls `run_sql` on turns 1 to 5. On turn 6 its reply contains the text \"Your top customer is Acme, with $48,000 in orders\" and also a request to call `run_sql` once more to double-check. How does this run end?",
+      "options": [
+        {"id": "a", "text": "Success: the turn 6 reply already holds the answer"},
+        {"id": "b", "text": "Failure: the cap stops a run still requesting tools"},
+        {"id": "c", "text": "Success: the run finished inside its 6-turn cap"}
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "short",
+      "objective": "O2",
+      "stem": "A report-writing agent's loop breaks when `stop_reason` is `\"end_turn\"`, raises an error on any other stop reason except `\"tool_use\"`, and has a 10-turn cap. On turn 3 the model returns half of a summary, requests no tool, and the response's `stop_reason` is `\"max_tokens\"`. Does this run end in success, end in failure, or continue to turn 4?"
+    }
+  ]
+}

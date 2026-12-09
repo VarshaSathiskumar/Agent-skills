@@ -1,0 +1,57 @@
+{
+  "id": "0003",
+  "objective": "O3",
+  "title": "How an agent chooses a tool",
+  "items": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "A shop's support agent sends the model two tools with every request: `get_order(order_id)` and `get_invoice(order_id)`. Its system prompt says \"Our backend supports order cancellations and refunds\", and the backend code has `cancel_order` and `refund_order` functions. A user writes \"Order 52 arrived broken. Refund me.\" Which of these can the model NOT do in its reply?",
+      "options": [
+        {"id": "a", "text": "Request get_order for order 52"},
+        {"id": "b", "text": "Request refund_order for order 52"},
+        {"id": "c", "text": "Reply in text with no tool request"},
+        {"id": "d", "text": "Request get_invoice for order 52"}
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "objective": "O3",
+      "stem": "A support agent handles 1,000 requests a day. Today, with two vague tool descriptions, it picks the wrong tool on 15% of requests, and each wrong pick wastes 600 tokens (the useless result plus an extra round trip). Rewriting both descriptions adds 60 tokens to every request and cuts wrong picks to 3%. Ignoring caching, how many tokens a day does the rewrite save overall? Give the exact number; a negative number means it costs more.",
+      "unit": "tokens per day"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "A shop agent has `search_products(query)`, described as \"Full-text search over the product catalog; returns product names and SKUs.\", and `get_inventory(sku)`, described as \"Returns stock count per warehouse for one SKU. Use for stock questions.\" Asked \"How many SKU-1182 are left in the Denver warehouse?\", runs keep calling `search_products` instead. Which single change most reliably fixes the pick?",
+      "options": [
+        {"id": "a", "text": "Shorten get_inventory's description to \"Stock by SKU.\""},
+        {"id": "b", "text": "Rename get_inventory to search_inventory, matching search_products"},
+        {"id": "c", "text": "Add to search_products: \"Not for stock counts; use get_inventory.\""},
+        {"id": "d", "text": "Add to get_inventory: \"Covers all 12 warehouses, updated every 5 minutes.\""}
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "In a Python weather agent, the model's reply comes back with `stop_reason` `tool_use`, naming the tool `get_forecast` with input `{\"city\": \"Pune\"}`. What has to happen before the model can tell the user Pune's forecast?",
+      "options": [
+        {"id": "a", "text": "The model calls the weather API itself on its next turn"},
+        {"id": "b", "text": "Nothing; the forecast is already inside that reply"},
+        {"id": "c", "text": "The API provider pushes the forecast into the conversation"},
+        {"id": "d", "text": "The app's code calls the API and sends back a tool_result"}
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "numeric",
+      "objective": "O3",
+      "stem": "An agent's team wants to add \"when not to use\" lines to three overlapping tool descriptions, which adds 50 tokens to every request. Each wrong tool pick wastes about 400 tokens. Ignoring caching, by how many percentage points must the rewrite cut the wrong-pick rate just to break even on tokens? Give the answer to one decimal place.",
+      "unit": "percentage points"
+    }
+  ]
+}

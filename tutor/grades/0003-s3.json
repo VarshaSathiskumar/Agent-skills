@@ -1,0 +1,37 @@
+{
+  "quiz": "0003",
+  "submission": "s3",
+  "items": [
+    {
+      "id": "q1",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "Right, and your reason is the one that matters: the model can only request tools whose definitions it was sent, and refund_order never was, so a text reply is the valid move."
+    },
+    {
+      "id": "q2",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "Right: 90,000 tokens of wrong picks before, against 18,000 plus 60,000 of longer descriptions after, saves 12,000 a day."
+    },
+    {
+      "id": "q3",
+      "verdict": "wrong",
+      "misconception": "M10",
+      "feedback": "You chose c, adding \"Reads the live stock database, refreshed every 5 minutes\" to get_inventory. That says more about what the tool does, which feels like it should win the pick, but search_products still claims to return SKUs, so the model still sees it as a fit for a SKU question. The fix is a: redescribe search_products so it draws the boundary and says it does not report stock."
+    },
+    {
+      "id": "q4",
+      "verdict": "wrong",
+      "misconception": "M9",
+      "feedback": "You chose a, that the model's next turn runs get_forecast inside the same call. It is tempting because the reply names the tool, but a tool_use reply is only a request with a name and input; the model never executes anything. The app's code runs get_forecast and sends the result back as a tool_result, and only then can the model tell the user the forecast (c)."
+    },
+    {
+      "id": "q5",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "Right: the wrong pick adds a whole extra call that re-sends the 2,000 tokens, and the 350-token result is read again on the last call, so 6,900 - 4,200 = 2,700."
+    }
+  ],
+  "summary": "You can reason about what the model is allowed to request (q1) and price a description change or a wrong pick in tokens (q2, q5). The idea to change is who does what in a tool call: the model only asks, and your code runs the tool (q4). Try this: trace a get_forecast call for Pune step by step, writing which side, the model or your app, acts at each step and what message passes between them. Then reread 'The model picks from the definitions it was sent' in lesson 0003 and check your trace against it."
+}

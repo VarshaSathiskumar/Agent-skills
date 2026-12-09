@@ -1,0 +1,26 @@
+{
+  "id": "0002",
+  "objective": "O2",
+  "title": "How an agent decides when it is done",
+  "items": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "objective": "O2",
+      "stem": "An analytics agent answers questions with a `run_sql` tool. Its loop breaks when `stop_reason` is `\"end_turn\"`, and a counter at the top of the loop raises an error once the turn count passes 6. In one run, on turn 5 the model replies with the text \"Your top customer is Acme\" plus a request to call `run_sql` once more to double-check; the query runs. On turn 6 it replies with text only, \"Confirmed: Acme, with $48,000 in orders\", and its `stop_reason` is `\"end_turn\"`. On which turn did the run end, and how?",
+      "options": [
+        {"id": "a", "text": "Turn 5, success: that reply already held the answer"},
+        {"id": "b", "text": "Turn 6, failure: the run used all six allowed turns"},
+        {"id": "c", "text": "Turn 6, success: the model ended its own turn there"},
+        {"id": "d", "text": "Turn 7, failure: the counter raised after turn six"}
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "objective": "O2",
+      "stem": "A ticket-triage agent re-sends 12,000 tokens of tool definitions on every model call, with no caching. Its normal runs take 2 to 4 turns, one model call per turn. A counter at the top of its loop raises an error once the turn count passes N, so at most N model calls happen in a run. The team wants a run that gets stuck retrying a tool to read at most 90,000 tokens of definitions in total. What is the largest whole-number cap N that keeps a stuck run within that budget?",
+      "unit": "turns"
+    }
+  ]
+}

@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="p3-minutes" content="10">
+  <meta name="p3-objective" content="O2">
+  <title>How an agent decides when it is done</title>
+  <style>
+    :root {
+      --bg: #fffdf8;
+      --text: #1f1d1a;
+      --muted: #6b665e;
+      --rule: #e4dfd4;
+      --accent: #9a4517;
+      --accent-soft: #f7ede4;
+      --warn: #8c2f39;
+      --warn-soft: #f9eaec;
+      --ok: #2f6b3a;
+      --ok-soft: #e7f2e9;
+      --code-bg: #f3efe6;
+      --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171614;
+        --text: #e9e5dc;
+        --muted: #a49e93;
+        --rule: #36332e;
+        --accent: #eaa77a;
+        --accent-soft: #2c231d;
+        --warn: #f0a3ac;
+        --warn-soft: #2f1f22;
+        --ok: #9fd3a8;
+        --ok-soft: #1c2a1f;
+        --code-bg: #23211e;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 19px; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--serif); line-height: 1.6; }
+    main { max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    p, li { hyphens: auto; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+    h1, h2, h3 { line-height: 1.25; font-weight: 600; }
+    h1 { font-size: 2.1rem; margin: 0.25rem 0 1rem; }
+    h2 { font-size: 1.45rem; margin: 3rem 0 0.75rem; }
+    h3 { font-size: 1.1rem; margin: 2rem 0 0.5rem; }
+    .kicker, .label, .meta, .section-time, figcaption, summary, th, nav.toc, footer.closing {
+      font-family: var(--sans);
+    }
+    .kicker { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .lead { font-size: 1.15rem; }
+    .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.85rem; color: var(--muted);
+            border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 0.5rem 0; margin: 1.5rem 0; }
+    nav.toc { font-size: 0.9rem; margin: 1.5rem 0 2rem; }
+    nav.toc ol { padding-left: 1.2rem; margin: 0.4rem 0 0; }
+    .section-time { font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-left: 0.4rem; white-space: nowrap; }
+    dfn { font-style: normal; font-weight: 600; }
+    aside.note { font-size: 0.9rem; color: var(--muted); border-left: 2px solid var(--rule); padding-left: 1rem; margin: 1.25rem 0; }
+    .box { border-radius: 6px; padding: 1rem 1.25rem; margin: 1.75rem 0; }
+    .box > :first-child { margin-top: 0; }
+    .box > :last-child { margin-bottom: 0; }
+    .label { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .mission { background: var(--accent-soft); }
+    .mission .label { color: var(--accent); }
+    .misconception { background: var(--warn-soft); border-left: 4px solid var(--warn); }
+    .misconception .label { color: var(--warn); }
+    .worked { border: 1px solid var(--rule); }
+    .why { border-left: 4px solid var(--accent); background: var(--accent-soft); }
+    .why .label { color: var(--accent); }
+    .worked ol { padding-left: 1.3rem; }
+    .summary { border: 1px solid var(--rule); }
+    figure { margin: 2rem 0; }
+    figure svg { display: block; width: 100%; height: auto; }
+    figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 1.5rem 0; }
+    th, td { text-align: left; vertical-align: top; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--rule); }
+    th { font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+    code, pre { font-family: var(--mono); font-size: 0.85em; background: var(--code-bg); border-radius: 4px; }
+    code { padding: 0.1em 0.3em; }
+    pre { padding: 1rem; overflow-x: auto; line-height: 1.45; }
+    pre code { padding: 0; background: none; font-size: 1em; }
+    .check { border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.25rem; margin: 1.75rem 0; }
+    .check .label { color: var(--accent); }
+    .check p { margin: 0.25rem 0; }
+    .choices { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.5rem; }
+    .choices button { width: 100%; text-align: left; font: inherit; font-size: 0.95rem; color: inherit; background: transparent;
+                      border: 1px solid var(--rule); border-radius: 6px; padding: 0.55rem 0.8rem; cursor: pointer; }
+    .choices button:hover { border-color: var(--accent); }
+    .choices button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .choices button.right { border-color: var(--ok); background: var(--ok-soft); }
+    .choices button.wrong { border-color: var(--warn); background: var(--warn-soft); }
+    .feedback { font-size: 0.95rem; margin: 0.6rem 0 0; }
+    .feedback:empty { margin: 0; }
+    details { margin-top: 0.75rem; }
+    summary { font-size: 0.85rem; color: var(--accent); cursor: pointer; }
+    details > :not(summary) { margin: 0.5rem 0 0; }
+    .go-further li { margin-bottom: 0.6rem; }
+    footer.closing { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 0.9rem; color: var(--muted); }
+    @media (max-width: 32rem) {
+      html { font-size: 17px; }
+      h1 { font-size: 1.75rem; }
+      main { padding-top: 2rem; }
+    }
+    @media print {
+      :root { --bg: #fff; --text: #000; --muted: #444; --rule: #ccc; --accent: #000; --accent-soft: #f2f2f2;
+              --warn: #000; --warn-soft: #f2f2f2; --ok: #000; --ok-soft: #fff; --code-bg: #f2f2f2; }
+      html { font-size: 11.5pt; }
+      main { max-width: none; padding: 0; }
+      nav.toc { display: none; }
+      a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; word-break: break-all; }
+      .box, .check, figure, table, pre { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<main>
+
+  <header>
+    <div class="kicker">Lesson 0002 &middot; 10 minutes</div>
+    <h1>How an agent decides when it is done</h1>
+    <p class="lead">By the end of this lesson you can read an agent loop and say which of its two exits ended a run (the model deciding it has finished, or your code stopping it), and weigh a turn cap against its cost.</p>
+    <div class="meta">
+      <span>Objective O2: explain how an agent decides when it is done</span>
+      <span>About 10 minutes</span>
+      <span>Builds on <a href="../lessons/0001-why-mcp-eats-tokens.html">Why an agent burns tokens when it uses MCP</a></span>
+    </div>
+    <div class="box mission">
+      <span class="label">Why this matters for you</span>
+      <p>You want agents that are reliable and cheap. Every extra pass round the loop re-sends the whole context, so knowing what ends the loop is knowing what ends the bill, and a missing exit is how an agent burns tokens with nothing to show for it.</p>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="In this lesson">
+    <strong>In this lesson</strong>
+    <ol>
+      <li><a href="#warm-up">Warm-up</a></li>
+      <li><a href="#s1">Exit 1: the model stops asking for tools</a></li>
+      <li><a href="#s2">Exit 2: your code puts a cap on the loop</a></li>
+      <li><a href="#practice">Worked example and practice</a></li>
+      <li><a href="#summary">Summary</a></li>
+      <li><a href="#further">Go further</a></li>
+    </ol>
+  </nav>
+
+  <section id="warm-up">
+    <h2>Warm-up <span class="section-time">0.5 min</span></h2>
+    <div class="check">
+      <span class="label">Recall</span>
+      <p>An agent has 20,000 tokens of tool definitions loaded upfront. In one run it makes 6 model calls in total, the last one being its answer. Assuming every call re-sends everything in full, how many tokens of definitions does the model read in that run?</p>
+      <details>
+        <summary>Check your answer</summary>
+        <p>120,000: every call is a new request, and every request carries all the definitions (lesson 0001). Hold on to that: the number of calls multiplies the cost, which is why it matters what makes the loop stop.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="s1">
+    <h2>Exit 1: the model stops asking for tools <span class="section-time">4 min</span></h2>
+    <p>Here is a small support agent in Python. Its one tool, <code>get_order</code>, looks an order up in a database.</p>
+<pre><code>messages = [{"role": "user", "content": "Where is order 812?"}]
+
+while True:
+    response = client.messages.create(
+        model=MODEL, max_tokens=1024,
+        tools=[get_order_tool], messages=messages)
+    messages.append({"role": "assistant", "content": response.content})
+
+    if response.stop_reason == "end_turn":
+        break                      # the model is done
+    if response.stop_reason != "tool_use":
+        raise RuntimeError(response.stop_reason)
+
+    # run each tool; wrap each output in a tool_result block
+    results = run_tools(response.content)
+    messages.append({"role": "user", "content": results})
+
+print(response.content[-1].text)</code></pre>
+    <p>Trace one run:</p>
+    <ol>
+      <li><strong>Turn 1.</strong> The model reads the question and replies with a request to call <code>get_order(order_id=812)</code>. The response's <code>stop_reason</code> is <code>"tool_use"</code>, so the <code>if</code> does not break. The code runs the query and sends back <code>{"status": "shipped", "carrier": "UPS"}</code> in a <code>tool_result</code> block.</li>
+      <li><strong>Turn 2.</strong> The model now has the answer in its context. It replies with text only: "Order 812 has shipped with UPS." No tool is requested, so <code>stop_reason</code> is <code>"end_turn"</code>. The <code>if</code> breaks and the loop ends.</li>
+    </ol>
+    <p>Each pass round this loop, one model call, is one <em>turn</em>. Notice what the code never did: it never searched the text for "done". It read one field each turn: <em>did the model ask for a tool, or end its turn?</em></p>
+
+    <figure>
+      <svg viewBox="0 0 640 230" role="img" aria-labelledby="fig1-title">
+        <title id="fig1-title">The agent loop: call the model; if it asked for a tool, run it and loop back; otherwise stop</title>
+        <defs>
+          <marker id="arrow1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="20" y="40" width="160" height="64" rx="8"/>
+          <rect x="240" y="40" width="160" height="64" rx="8" style="stroke: var(--accent)"/>
+          <rect x="460" y="40" width="160" height="64" rx="8" style="stroke: var(--ok)"/>
+          <rect x="240" y="150" width="160" height="64" rx="8"/>
+          <line x1="180" y1="72" x2="236" y2="72" marker-end="url(#arrow1)"/>
+          <line x1="400" y1="72" x2="456" y2="72" marker-end="url(#arrow1)"/>
+          <line x1="320" y1="104" x2="320" y2="146" marker-end="url(#arrow1)"/>
+          <path d="M240,182 L100,182 L100,108" marker-end="url(#arrow1)"/>
+        </g>
+        <g fill="currentColor" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+          <text x="100" y="78">Call model</text>
+          <text x="320" y="68" style="fill: var(--accent)">Asked for</text>
+          <text x="320" y="90" style="fill: var(--accent)">a tool?</text>
+          <text x="540" y="78" style="fill: var(--ok)">Stop</text>
+          <text x="320" y="188">Run the tool</text>
+          <text x="428" y="62">no</text>
+          <text x="332" y="132" text-anchor="start">yes</text>
+        </g>
+      </svg>
+      <figcaption>Figure 1. In the loop as first written, the normal way out is the "no" branch: a reply that requests no tool. Exit 2 below adds a counter in front of the loop.</figcaption>
+    </figure>
+
+    <p>What the trace showed has a name. The <dfn>stop reason</dfn> is a field on every model response that says why the model stopped writing. The loop keeps going while it is <code>"tool_use"</code>; <code>"end_turn"</code> means the model produced its final answer (<a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">Claude docs, How tool use works</a>).</p>
+
+    <div class="box why">
+      <span class="label">Why this works</span>
+      <p>Only the model knows whether the results in its context answer the question, so the decision "I have enough" is left to it. It signals that decision in the structure of its reply, a tool request or none, and your code reads a field instead of guessing from prose, which is reliable and costs nothing.</p>
+    </div>
+
+    <aside class="note">The second <code>if</code> catches the other stop reasons, such as <code>"max_tokens"</code> (the reply was cut off): they end the loop as failures, not answers (<a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons">Claude docs, Stop reasons</a>). And even <code>"end_turn"</code> means the model <em>believes</em> it is done, not that its answer is right.</aside>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>The same agent gets "Where is order 812?". On turn 1 the model replies with the text "Let me look that up for you," plus a request to call <code>get_order(812)</code>. What does the loop do?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="false" data-why="The text sounds final. But what does the if statement actually read each turn: the words, or something else?">It stops, because the reply already contains text</button></li>
+        <li><button type="button" data-correct="true" data-why="A reply can hold text and a tool request together. A tool was requested, so stop_reason is tool_use and the loop goes round once more.">It runs the tool, then calls the model again</button></li>
+        <li><button type="button" data-correct="false" data-why="Look at the loop again: is there any line in it that talks to the user before the next turn?">It waits for the user to reply to the text</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p>It runs the tool, then calls the model again: the tool request makes <code>stop_reason</code> <code>"tool_use"</code>, whatever the text says.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="s2">
+    <h2>Exit 2: your code puts a cap on the loop <span class="section-time">3 min</span></h2>
+    <p>Now a run that goes wrong. Ask the same agent "Where is order 812?" while the order database is down.</p>
+    <ol>
+      <li><strong>Turn 1.</strong> The model calls <code>get_order(812)</code>. The result: <code>{"error": "timeout"}</code>.</li>
+      <li><strong>Turn 2.</strong> The model decides to retry and calls <code>get_order(812)</code> again. Timeout again.</li>
+      <li><strong>Turns 3, 4, 5 &hellip;</strong> It keeps retrying. Each reply requests a tool, so <code>stop_reason</code> stays <code>"tool_use"</code> and Exit 1 never opens. Each turn re-sends the whole growing context.</li>
+    </ol>
+    <p>The fix is a second exit that does not depend on the model at all. Add a counter at the top of the loop:</p>
+<pre><code>turns = 0
+while True:
+    turns += 1
+    if turns &gt; 10:
+        raise RuntimeError("hit the 10-turn cap")
+    ...                            # same body as before</code></pre>
+    <p>Turn 10 is now the last one. If the model is still asking for tools after it, the code stops the run itself.</p>
+    <p>That limit has a name: a <dfn>stopping condition</dfn>, a rule in your code, such as a maximum number of iterations, that ends the run whatever the model wants. Anthropic: "it's also common to include stopping conditions (such as a maximum number of iterations) to maintain control" (<a href="https://www.anthropic.com/research/building-effective-agents">Building effective agents</a>).</p>
+
+    <div class="box why">
+      <span class="label">Why this works</span>
+      <p>The model's judgement can fail, for example by retrying a broken tool forever. A counter in your code cannot be argued with, so it bounds how many times the model is called whatever the model does. That bounds cost only roughly, because each call costs more as the context grows.</p>
+    </div>
+
+    <aside class="note">In the Claude Agent SDK, Anthropic's library for building agents, this cap is the <code>max_turns</code> option, and a run it stops is marked <code>error_max_turns</code> (<a href="https://code.claude.com/docs/en/agent-sdk/agent-loop">Agent SDK</a>).</aside>
+
+    <figure>
+      <svg viewBox="0 0 640 230" role="img" aria-labelledby="fig2-title">
+        <title id="fig2-title">The capped loop: a counter check comes first and stops the run as a failure; otherwise the model is called and stops as done when it asks for no tool</title>
+        <defs>
+          <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="20" y="40" width="160" height="64" rx="8" style="stroke: var(--accent)"/>
+          <rect x="240" y="40" width="160" height="64" rx="8"/>
+          <rect x="460" y="40" width="160" height="64" rx="8" style="stroke: var(--ok)"/>
+          <rect x="20" y="150" width="160" height="64" rx="8" style="stroke: var(--warn)"/>
+          <rect x="240" y="150" width="160" height="64" rx="8"/>
+          <line x1="180" y1="72" x2="236" y2="72" marker-end="url(#arrow2)"/>
+          <line x1="400" y1="72" x2="456" y2="72" marker-end="url(#arrow2)"/>
+          <line x1="100" y1="104" x2="100" y2="146" marker-end="url(#arrow2)"/>
+          <line x1="320" y1="104" x2="320" y2="146" marker-end="url(#arrow2)"/>
+          <path d="M320,214 L320,226 L8,226 L8,20 L60,20 L60,36" marker-end="url(#arrow2)"/>
+        </g>
+        <g fill="currentColor" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle">
+          <text x="100" y="78" style="fill: var(--accent)">Turns &gt; 10?</text>
+          <text x="320" y="68">Call model:</text>
+          <text x="320" y="90">tool asked?</text>
+          <text x="540" y="78" style="fill: var(--ok)">Stop: done</text>
+          <text x="100" y="188" style="fill: var(--warn)">Stop: failed</text>
+          <text x="320" y="188">Run the tool</text>
+          <text x="208" y="62">no</text>
+          <text x="428" y="62">no</text>
+          <text x="108" y="132" text-anchor="start">yes</text>
+          <text x="328" y="132" text-anchor="start">yes</text>
+        </g>
+      </svg>
+      <figcaption>Figure 2. Two boxes now end the run: green when the model is done, red when your counter stops it.</figcaption>
+    </figure>
+
+    <div class="box misconception">
+      <span class="label">A common mix-up</span>
+      <p>"The loop ended, so the task is done." Tempting, because both exits end the loop. But a capped run is a failed run with no final answer, and code that treats it as success hides the failure.</p>
+    </div>
+
+    <div class="check" data-check>
+      <span class="label">Check yourself</span>
+      <p>An agent has a cap of 10 turns. On turn 10, the last one allowed, the model replies with a text answer and requests no tool. How did the run end?</p>
+      <ul class="choices">
+        <li><button type="button" data-correct="true" data-why="The last reply requested no tool, so the model finished on its own (end_turn). The cap never had to fire; it only stops a run that is still asking for tools.">Success: the model finished on its own</button></li>
+        <li><button type="button" data-correct="false" data-why="The turn count did reach the cap. But which reply does the cap ever look at, and what did this last one contain?">Failure: the run used up its turn cap</button></li>
+        <li><button type="button" data-correct="false" data-why="Did the model need anything else? Look at whether its last reply asked for a tool.">Unclear: it needs one more turn to say</button></li>
+      </ul>
+      <p class="feedback" aria-live="polite"></p>
+      <details>
+        <summary>Show the answer</summary>
+        <p>Success: the last reply requested no tool.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="practice">
+    <h2>Worked example and practice <span class="section-time">2 min</span></h2>
+    <div class="box worked">
+      <span class="label">Worked example</span>
+      <p>The order agent with its 10-turn cap, while the database is down. Its reply on turn 10 requests <code>get_order(812)</code> again; that lookup runs, and on the next pass the counter reaches 11 and the code raises. Which exit fired, and what do you report?</p>
+      <ol>
+        <li>Look at the last reply first: it requested a tool, so the model had not finished.</li>
+        <li>Only now look at the count: it passed the cap of 10, so the code ended the run.</li>
+        <li>So Exit 2 fired. Report a failure: no answer, the 10 lookups that ran, and the timeouts that caused it.</li>
+      </ol>
+    </div>
+    <div class="check">
+      <span class="label">Your turn</span>
+      <p>Now choose the cap. A normal lookup takes 2 turns, and one with a retry takes 3. Each turn carries 20,000 tokens of definitions. Compare a cap of 3 with a cap of 10: for each, how many definition tokens can a stuck run burn at most, and which good runs would it wrongly stop?</p>
+      <p><em>Hint:</em> the first number for a cap of 3 is 3 &times; 20,000.</p>
+      <details>
+        <summary>Show a solution</summary>
+        <p>A cap of 3 bounds a stuck run at 60,000 tokens of definitions, but a lookup that needs two retries (4 turns) is stopped as a failure though it would have succeeded. A cap of 10 lets retries through but lets a stuck run burn up to 200,000. A reasonable choice sits a little above the longest normal run, say 5 or 6: the trade is a lower cost ceiling against more false failures.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="summary">
+    <h2>Summary <span class="section-time">0.5 min</span></h2>
+    <div class="box summary">
+      <table>
+        <thead><tr><th>Exit</th><th>Who decides</th><th>How you see it</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Exit 1</td><td>The model</td><td>A reply with no tool request: <code>"end_turn"</code></td><td>Success (finished, not proven right)</td></tr>
+          <tr><td>Exit 2</td><td>Your code</td><td>The turn cap is passed while the model still asks for tools</td><td>Failure: report what ran</td></tr>
+        </tbody>
+      </table>
+      <p>Decide which exit fired from the last reply, not from the turn count.</p>
+      <p><strong>Say it in your own words:</strong> who decides that the task is done, and who decides that the run is over? Why do you need both?</p>
+    </div>
+  </section>
+
+  <section id="further" class="go-further">
+    <h2>Go further</h2>
+    <p><strong>Read next:</strong> <a href="https://code.claude.com/docs/en/agent-sdk/agent-loop">How the agent loop works (Claude Agent SDK)</a>, the clearest description of turns and caps; read "Turns and messages", then "Turns and budget" and "Handle the result".</p>
+    <ul>
+      <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">How tool use works (Claude docs)</a>: the <code>while stop_reason == "tool_use"</code> loop.</li>
+      <li><a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons">Stop reasons (Claude docs)</a>: every stop reason and what to do about each.</li>
+      <li><a href="https://www.anthropic.com/research/building-effective-agents">Building effective agents (Anthropic)</a>: when to use an agent at all, and why stopping conditions keep it under control.</li>
+    </ul>
+    <p>For later lessons: a spend cap (the SDK's <code>max_budget_usd</code>), a hook that checks the result before letting the agent stop, what happens when a long loop fills the context window, and why a write tool like <code>cancel_order</code> needs a permission check in your code before it runs.</p>
+  </section>
+
+  <footer class="closing">
+    <p>Anything unclear? Ask me in the chat; I can explain any part again, another way, or go deeper.</p>
+    <p>Ask me for a quiz on this lesson when you want to check what stuck.</p>
+  </footer>
+
+</main>
+<script>
+  document.querySelectorAll("[data-check]").forEach(function (box) {
+    var buttons = box.querySelectorAll("button[data-correct]");
+    var out = box.querySelector(".feedback");
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        buttons.forEach(function (b) { b.classList.remove("right", "wrong"); });
+        var right = button.getAttribute("data-correct") === "true";
+        button.classList.add(right ? "right" : "wrong");
+        if (out) { out.textContent = (right ? "Yes. " : "Not quite. ") + (button.getAttribute("data-why") || ""); }
+      });
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "quiz": "0002",
+  "learner": "Varsha",
+  "answers": [
+    {"id": "q1", "response": "c) Failure: the last reply still asked for a tool.\n\nReasoning: On turn 6, the model produces an answer but also requests another run_sql call. Since it still requests a tool, stop_reason is \"tool_use\", not \"end_turn\". The program executes the tool, but on the next iteration the counter reaches 7, exceeding the cap of 6. The run ends in failure."},
+    {"id": "q2", "response": "7 turns\n\nReasoning: Each model call uses 12,000 tokens of tool definitions. Dividing the 90,000-token budget by 12,000 gives 7.5 turns. Since the cap must be a whole number, the largest valid cap is 7 turns, consuming 84,000 tokens. An eighth turn would consume 96,000 tokens and exceed the budget."}
+  ]
+}

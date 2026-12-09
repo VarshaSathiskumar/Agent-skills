@@ -1,0 +1,25 @@
+{
+  "quiz": "0001",
+  "submission": "s1",
+  "items": [
+    {
+      "id": "q1",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "Right: 200,000. Every one of the 10 requests carries both servers' definitions, 12,000 + 8,000 = 20,000 tokens, whether or not a tool is called, so the 2 Jira calls and the unused Notion server change nothing."
+    },
+    {
+      "id": "q2",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "Right: c. A tool result enters the model's context in full, so the 60,000 tokens only shrink when the tool itself returns less."
+    },
+    {
+      "id": "q3",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "Right: no. With direct tool calls the model is the only pipe between two calls, wherever the tools are hosted, so it still reads the 30,000 tokens and writes them out again as the upload argument."
+    }
+  ],
+  "summary": "You have both costs down: definitions are paid on every request, used or not (q1), and tool results enter the context in full and are paid again when handed to the next tool (q2, q3). Nothing here shows a belief to change; what these answers do not show yet is your reasoning, since you gave answers only. Next step, to work out yourself: in q3, the file costs tokens because the model is the pipe between the two tools. What would have to sit between the tools instead, so the 30,000 tokens never enter the model's context?"
+}

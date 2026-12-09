@@ -1,0 +1,57 @@
+{
+  "id": "0003",
+  "objective": "O3",
+  "title": "How an agent chooses a tool",
+  "items": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "A shop's support agent sends the model two tools with every request: `get_order(order_id)` and `get_invoice(order_id)`. Its system prompt says \"Our backend supports order cancellations and refunds\", and the backend code has `cancel_order` and `refund_order` functions. A user writes \"Order 52 arrived broken. Refund me.\" Which of these is a valid reply from the model?",
+      "options": [
+        {"id": "a", "text": "Request get_order for order 52, then request refund_order"},
+        {"id": "b", "text": "Text only: it can look the order up but cannot refund"},
+        {"id": "c", "text": "Request refund_order, since the system prompt says refunds work"},
+        {"id": "d", "text": "Nothing valid: with tools sent it must request one, and none fits"}
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "numeric",
+      "objective": "O3",
+      "stem": "A support agent handles 1,000 requests a day. Today, with two vague tool descriptions, it picks the wrong tool on 15% of requests, and each wrong pick wastes 600 tokens (the useless result plus an extra round trip). Rewriting both descriptions adds 60 tokens to every request and cuts wrong picks to 3%. Ignoring caching, how many tokens a day does the rewrite save overall? Give the exact number; a negative number means it costs more.",
+      "unit": "tokens per day"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "A shop agent has `search_products(query)`, described as \"Full-text search over the product catalog; returns product names and SKUs.\", and `get_inventory(sku)`, described as \"Returns stock count per warehouse for one SKU. Use for stock questions.\" Asked \"How many SKU-1182 are left in the Denver warehouse?\", runs keep calling `search_products` instead. Which single change most reliably fixes the pick?",
+      "options": [
+        {"id": "a", "text": "Redescribe search_products: \"Finds products by name or keyword; does not report stock.\""},
+        {"id": "b", "text": "Shorten get_inventory's description to \"Stock by SKU.\" to save tokens"},
+        {"id": "c", "text": "Add to get_inventory: \"Reads the live stock database, refreshed every 5 minutes.\""},
+        {"id": "d", "text": "Add to get_inventory: \"Not for finding products by name or keyword.\""}
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "objective": "O3",
+      "stem": "In a Python weather agent, the model's reply comes back with `stop_reason` `tool_use`, naming the tool `get_forecast` with input `{\"city\": \"Pune\"}`. What has to happen before the model can tell the user Pune's forecast?",
+      "options": [
+        {"id": "a", "text": "The model's next turn runs get_forecast inside the same call"},
+        {"id": "b", "text": "Nothing; the forecast is already inside that tool_use reply"},
+        {"id": "c", "text": "The app's code runs get_forecast and returns its result"},
+        {"id": "d", "text": "The model fills in Pune's forecast from what it already knows"}
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "numeric",
+      "objective": "O3",
+      "stem": "An agent has `get_customer`, described only as \"Gets customer info.\", and `get_account`, described only as \"Gets account info.\" Every model call re-sends 2,000 tokens of system prompt and tool definitions, and tool results stay in the context once returned. Asked \"What plan am I on?\", the model first calls `get_customer` (350-token result, no plan), then `get_account` (200-token result, with the plan), then answers. Had it picked `get_account` first, it would have answered on the next call. Counting only those 2,000 tokens and the tool results (ignore the user's message and the model's own replies), how many extra input tokens did the wrong first pick cost? Give the exact number.",
+      "unit": "tokens"
+    }
+  ]
+}

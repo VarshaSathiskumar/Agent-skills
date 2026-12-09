@@ -1,0 +1,19 @@
+{
+  "quiz": "0002",
+  "submission": "s2",
+  "items": [
+    {
+      "id": "q1",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "Right: c, and your trace is exactly how the code behaves. The answer text on turn 6 didn't matter, because the tool request kept stop_reason at tool_use; the query ran, and the counter passing 6 on the next pass ended the run with no final answer."
+    },
+    {
+      "id": "q2",
+      "verdict": "correct",
+      "misconception": null,
+      "feedback": "Right: 7. You handled the 7.5 the right way, rounding down, because 8 calls would read 96,000 tokens and break the budget, while 7 reads 84,000."
+    }
+  ],
+  "summary": "You have both halves of the lesson: you judged the exit by what the last reply asked for, not by its text (q1), and you turned a token budget into a turn cap without rounding the wrong way (q2). Nothing here needs fixing. The idea to test next is the one this quiz left out: a reply with no tool request is not always a finished answer. Try this: your loop breaks on end_turn, and on turn 2 the model returns half a report with stop_reason max_tokens. What should your code do, and what would go wrong if it had used `if stop_reason != \"tool_use\": break` instead?"
+}

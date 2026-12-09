@@ -1,0 +1,23 @@
+{
+  "id": "0001",
+  "items": [
+    {
+      "id": "q1",
+      "answer": 200000,
+      "tolerance": 100,
+      "rationale": "200,000: with upfront loading every request carries every connected tool's definitions, so each of the 10 requests holds 12,000 + 8,000 = 20,000 tokens, and 10 x 20,000 = 200,000. Why it works: the model can only choose a tool it can read about in the current request, so calls do not change the count. An answer of 24,000 (2 x 12,000) or 120,000 (Jira only) shows M1, definitions billed only when a tool is used; 20,000 counts them once instead of once per request."
+    },
+    {
+      "id": "q2",
+      "answer": "c",
+      "rationale": "c: whatever the tool returns lands in the model's context in full, so the 60,000 tokens only shrink if the tool itself returns less, for example one ticket sorted by date. Why it works: nothing sits between the tool and the model to filter the result. Picking d shows M2: an instruction cannot stop the model from taking in a result that is already in its context. Option a saves a handful of tokens against 60,000, and b raises the limit without lowering the count.",
+      "distractors": {"d": "M2"}
+    },
+    {
+      "id": "q3",
+      "answer": "no",
+      "accepted": ["no.", "no, it would not", "no, it wouldn't", "no it would not", "no it wouldn't", "it would not", "it wouldn't", "no, it does not", "no, it doesn't", "it does not", "no reduction", "no, the same", "no, same tokens"],
+      "rationale": "No: with direct tool calls the model is the only pipe between two tool calls, wherever the tools are hosted, so `read_file` still returns the 30,000 tokens into context and the model still writes them out again as the `upload` argument. Why it works: each call is a separate round trip through the model, and the tools were left unchanged. An answer of yes shows M3, that data can pass from one tool to the next without going through the model."
+    }
+  ]
+}
